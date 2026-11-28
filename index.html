@@ -263,26 +263,34 @@
           <div class="w-full max-w-md p-4 bg-gray-50 border border-gray-200 rounded-xl space-y-3">
             <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Công cụ chỉnh sửa ảnh</span>
 
-            <!-- Khung chứa chung đặt ngang hàng: Ngưỡng Đ&T và Checkbox lưu flash -->
-            <div class="w-full max-w-md flex items-center justify-between gap-4 p-3 bg-gray-50 border border-gray-200 rounded-xl">
+            <!-- Khung chọn chế độ lọc 1-bit + Ngưỡng Đ&T và Checkbox lưu flash -->
+            <div class="w-full max-w-md flex flex-col gap-2.5 p-3 bg-gray-50 border border-gray-200 rounded-xl">
+              <div class="flex items-center justify-between gap-2">
+                <label for="tab2-dither-select" class="text-xs font-semibold text-gray-700 whitespace-nowrap">Chế độ lọc:</label>
+                <select id="tab2-dither-select" onchange="applyThreshold()" class="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white text-xs font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary">
+                  <option value="0">Ngưỡng sắc nét (Hợp Logo / Icon / Chữ)</option>
+                  <option value="1">Trộn hạt Dither (Hợp Ảnh chụp / Chân dung)</option>
+                </select>
+              </div>
 
-              <!-- Phần 1: Thanh trượt điều chỉnh ngưỡng -->
-              <div class="flex-1 flex flex-col gap-1">
-                <div class="flex justify-between items-center text-xs font-semibold text-gray-700">
-                  <label for="threshold-slider">Ngưỡng (Đ&T):</label>
-                  <span id="threshold-value" class="text-indigo-600 font-bold">128</span>
+              <div class="flex items-center justify-between gap-4 pt-1 border-t border-gray-200/80">
+                <!-- Phần 1: Thanh trượt điều chỉnh ngưỡng -->
+                <div class="flex-1 flex flex-col gap-1">
+                  <div class="flex justify-between items-center text-xs font-semibold text-gray-700">
+                    <label for="threshold-slider">Độ đậm / Ngưỡng (Đ&T):</label>
+                    <span id="threshold-value" class="text-indigo-600 font-bold">128</span>
+                  </div>
+                  <input type="range" id="threshold-slider" min="0" max="255" value="128" class="watch-face-btn w-full accent-indigo-600 cursor-pointer" oninput="applyThreshold()">
                 </div>
-                <input type="range" id="threshold-slider" min="0" max="255" value="128" class="watch-face-btn w-full accent-indigo-600 cursor-pointer" oninput="applyThreshold()">
-              </div>
 
-              <!-- Phần 2: Checkbox lưu bộ nhớ thiết bị -->
-              <div class="flex items-center gap-2 pl-2 border-l border-gray-200">
-                <input type="checkbox" id="save-flash-checkbox" class="watch-face-btn  w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 cursor-pointer">
-                <label for="save-flash-checkbox" class="text-xs font-medium text-gray-700 cursor-pointer select-none whitespace-nowrap">
-                  Lưu vào bộ nhớ thiết bị
-                </label>
+                <!-- Phần 2: Checkbox lưu bộ nhớ thiết bị -->
+                <div class="flex items-center gap-2 pl-2 border-l border-gray-200">
+                  <input type="checkbox" id="save-flash-checkbox" class="watch-face-btn w-4 h-4 text-indigo-600 bg-gray-100 border-gray-300 rounded focus:ring-indigo-500 cursor-pointer">
+                  <label for="save-flash-checkbox" class="text-xs font-medium text-gray-700 cursor-pointer select-none whitespace-nowrap">
+                    Lưu vào bộ nhớ thiết bị
+                  </label>
+                </div>
               </div>
-
             </div>
 
             <!-- Hàng 1: Tải lại & Kéo giãn vừa màn -->
@@ -373,10 +381,448 @@
 
         <!-- TAB 4: Giao diện đồng hồ (Watch Faces) -->
         <div id="tab4-content" class="tab-content hidden space-y-4">
+
+            <!-- ================= STUDIO TỰ THIẾT KẾ GIAO DIỆN ĐỒNG HỒ (CUSTOM WATCHFACE BUILDER - MODE 19) ================= -->
+            <div id="custom-studio-card" class="p-5 bg-white rounded-xl shadow-sm border-2 border-amber-400 space-y-4">
+              <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-amber-100 pb-3">
+                <div>
+                  <div class="flex items-center gap-3">
+                    <span class="px-3.5 py-2 rounded-xl bg-amber-500 text-white text-sm font-extrabold uppercase tracking-wider shadow-xs shrink-0">UI STUDIO</span>
+                    <h3 class="font-bold text-gray-800 text-lg leading-snug">
+                      <span class="block">Studio Tự Thiết Kế Giao Diện</span>
+                      <span class="block text-sm font-semibold text-amber-700">(Kéo – Thả)</span>
+                    </h3>
+                  </div>
+                  <p class="text-xs text-gray-500 mt-1.5">Tùy chỉnh hoàn toàn vị trí (kéo chuột trực tiếp trên màn hình), kích thước, font chữ, hình ảnh tĩnh, chữ Tiếng Việt và lưu vào Flash</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <!-- Save / Load File .one -->
+                  <div class="inline-flex rounded-lg border border-indigo-200 bg-indigo-50/70 overflow-hidden shadow-2xs">
+                    <button type="button" onclick="csExportLayoutFile()" class="px-2.5 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 flex items-center gap-1.5 transition" title="Lưu giao diện đang thiết kế ra file .one">
+                      <i class="fa fa-floppy-o"></i> Lưu thiết kế
+                    </button>
+                    <label class="px-2.5 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 border-l border-indigo-200 flex items-center gap-1.5 cursor-pointer transition" title="Mở giao diện từ file .one đã lưu">
+                      <i class="fa fa-folder-open-o"></i> Mở thiết kế
+                      <input type="file" id="cs-import-file" accept=".one,.json" onchange="csImportLayoutFile(event)" class="hidden">
+                    </label>
+                  </div>
+
+                  <!-- Preset Select -->
+                  <select id="cs-preset-select" onchange="csLoadPreset(this.value, true)" class="text-xs px-3 py-1.5 border border-amber-300 rounded-lg bg-amber-50 font-semibold text-amber-900">
+                    <option value="classic">Mặc định (Ngang)</option>
+                    <option value="h1_swiss">H1 • Swiss Bauhaus Split (Ngang)</option>
+                    <option value="h2_flip">H2 • Retro Split-Flap (Ngang)</option>
+                    <option value="h4_bento">H3 • Bento &amp; Lịch Tháng Mini (Ngang)</option>
+                    <option value="h6_hud">H4 • Cyber Terminal HUD (Ngang)</option>
+                    <option value="h7_ticket">H7 • Vé Máy Bay Boarding Pass (Ngang)</option>
+                    <option value="v1_bloc">V1 • Lịch Bloc Việt Nam (Dọc)</option>
+                    <option value="v2_stacked">V2 • Giờ/Phút Chồng Khổng Lồ (Dọc)</option>
+                    <option value="v5_weather">V5 • Trạm Thời Tiết &amp; Khung Giờ (Dọc)</option>
+                    <!-- <option value="v8_film">V8 • Cuộn Phim 35mm 3 Khung (Dọc)</option> -->
+                  </select>
+                </div>
+              </div>
+
+              <!-- Thông báo yêu cầu kết nối thiết bị & Firmware > 1.0 -->
+              <div id="cs-lock-banner" class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
+                <div class="flex items-center gap-2">
+                  <i class="fa fa-lock text-amber-600 text-sm"></i>
+                  <span id="cs-lock-reason">Vui lòng kết nối đồng hồ có phiên bản Firmware &gt; 1.0 (từ v1.1 trở lên) để sử dụng Studio Tự Thiết Kế.</span>
+                </div>
+              </div>
+
+              <!-- Khu vực chính: Trái = Màn hình kéo thả + Cài đặt màn hình | Phải = Danh sách lớp & Thuộc tính chi tiết -->
+              <div id="cs-main-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start opacity-50 pointer-events-none select-none transition-opacity">
+
+                <!-- Cột Trái (6/12): Canvas Kéo Thả tự co giãn Ngang/Dọc + Điều khiển màn hình -->
+                <div class="lg:col-span-6 flex flex-col items-center space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                  <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                      <i class="fa fa-hand-pointer-o text-amber-600"></i> Kéo–thả trực tiếp trên màn hình:
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="cs-res-badge" class="font-mono bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-bold">212×104</span>
+                      <span id="cs-coord-badge" class="font-mono bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-600">X: 0, Y: 0</span>
+                    </div>
+                  </div>
+
+                  <!-- Khung chứa Canvas E-Ink (Tự động co giãn vừa khít theo chiều Ngang / Dọc, không bao giờ có thanh cuộn) -->
+                  <div id="cs-canvas-stage" class="p-3 w-full flex items-center justify-center bg-slate-200/70 rounded-xl border border-dashed border-slate-300 transition-all">
+                    <div id="cs-bezel" class="p-2.5 rounded-xl bg-[#d5d3c6] border-2 border-slate-400 shadow-md flex items-center justify-center transition-all w-full max-w-[444px]">
+                      <canvas id="custom-studio-canvas" width="212" height="104" class="bg-[#eeede4] cursor-move block w-full h-auto" style="image-rendering: pixelated; aspect-ratio: 212 / 104;"></canvas>
+                    </div>
+                  </div>
+
+                  <!-- Nút dịch chuyển chính xác 1px & Căn giữa -->
+                  <div class="w-full flex flex-wrap items-center justify-between gap-1.5 text-xs">
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" onclick="csNudge(-1, 0)" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold" title="Trái 1px">←</button>
+                      <button type="button" onclick="csNudge(0, -1)" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold" title="Lên 1px">↑</button>
+                      <button type="button" onclick="csNudge(0, 1)" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold" title="Xuống 1px">↓</button>
+                      <button type="button" onclick="csNudge(1, 0)" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold" title="Phải 1px">→</button>
+                    </div>
+                    <div class="inline-flex items-center gap-1">
+                      <button type="button" onclick="csCenterSelected('h')" class="px-2 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-medium">Giữa Ngang</button>
+                      <button type="button" onclick="csCenterSelected('v')" class="px-2 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-medium">Giữa Dọc</button>
+                    </div>
+                  </div>
+
+                  <!-- Cài đặt chung màn hình (Orientation & Màu nền) -->
+                  <div class="w-full grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-xs">
+                    <div>
+                      <label class="text-slate-500 font-medium block mb-1">Chiều màn hình:</label>
+                      <select id="cs-orientation" onchange="csOnScreenConfigChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800">
+                        <option value="0">Ngang 212 × 104 (Chuẩn)</option>
+                        <option value="1">Dọc 104 × 212 (Đứng 90°)</option>
+                        <option value="2">Ngang 212 × 104 (Xoay 180°)</option>
+                        <option value="3">Dọc 104 × 212 (Xoay 270°)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-slate-500 font-medium block mb-1">Nền tổng thể:</label>
+                      <select id="cs-bgcolor" onchange="csOnScreenConfigChange()" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800">
+                        <option value="0">Nền Trắng (E-Ink Chuẩn)</option>
+                        <option value="1">Nền Đen (Dark Mode)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Nút Đẩy xuống đồng hồ qua BLE -->
+                  <div class="w-full pt-2 border-t border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700">
+                        <input type="checkbox" id="cs-save-flash" checked class="w-3.5 h-3.5 accent-amber-600 rounded">
+                        <span>Lưu vĩnh viễn vào bộ nhớ thiết bị</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1 cursor-pointer select-none text-slate-500">
+                        <input type="checkbox" id="cs-show-selection" checked onchange="csRenderCanvas()" class="w-3.5 h-3.5 accent-amber-600 rounded">
+                        <span>Khung chọn</span>
+                      </label>
+                    </div>
+
+                    <button type="button" id="cs-push-btn" onclick="sendCustomLayoutToClock()" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all">
+                      <i class="fa fa-paper-plane"></i> Nạp Giao Diện Tự Thiết Kế Xuống Đồng Hồ
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Cột Phải (6/12): Quản lý Danh sách Phần tử (Layers) & Bảng thuộc tính chi tiết -->
+                <div class="lg:col-span-6 space-y-3">
+                  <!-- Danh sách các phần tử (Tối đa 14 phần tử) -->
+                  <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-gray-700 uppercase tracking-wider">
+                        Danh sách phần tử (<span id="cs-item-count">0</span>/14 lớp)
+                      </span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="csAddWidget(1)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs">
+                          <i class="fa fa-plus"></i> Thêm mục
+                        </button>
+                        <button type="button" onclick="csAddWidget(13)" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs" title="Thêm câu chữ Tiếng Việt / Châm ngôn tùy ý">
+                          <i class="fa fa-commenting-o"></i> + Chữ Tiếng Việt
+                        </button>
+                        <button type="button" onclick="csAddWidget(14)" class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold flex items-center gap-1 shadow-xs" title="Thêm hình ảnh tĩnh / icon / sticker hiển thị kèm các mục khác">
+                          <i class="fa fa-picture-o"></i> + Hình ảnh
+                        </button>
+                        <button type="button" onclick="csMoveLayer(-1)" class="px-2 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-xs font-bold" title="Đưa xuống lớp dưới">↑</button>
+                        <button type="button" onclick="csMoveLayer(1)" class="px-2 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-xs font-bold" title="Đưa lên lớp trên">↓</button>
+                        <button type="button" onclick="csDeleteSelected()" class="px-2 py-1 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 text-xs font-semibold" title="Xóa phần tử đang chọn">
+                          <i class="fa fa-trash"></i>
+                        </button>
+                        <button type="button" id="cs-undo-btn" onclick="csUndo()" disabled class="px-2 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition" title="Hoàn tác (Ctrl+Z)">
+                          <i class="fa fa-rotate-left"></i>
+                        </button>
+                        <button type="button" id="cs-redo-btn" onclick="csRedo()" disabled class="px-2 py-1 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold transition" title="Làm lại (Ctrl+Y)">
+                          <i class="fa fa-rotate-right"></i>
+                        </button>
+                        <button type="button" onclick="csResetDefault()" class="px-2.5 py-1 rounded-lg border border-amber-300 bg-white hover:bg-amber-50 text-xs font-semibold text-amber-800 flex items-center gap-1 transition" title="Hủy các thay đổi và nạp lại mẫu Preset đang chọn">
+                          <i class="fa fa-refresh"></i> Làm lại
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- Chip list các widget -->
+                    <div id="cs-layer-list" class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto p-1"></div>
+                  </div>
+
+                  <!-- Bảng chỉnh sửa chi tiết phần tử đang chọn -->
+                  <div id="cs-inspector" class="p-4 bg-white rounded-xl border border-gray-200 space-y-3 text-xs">
+                    <div class="flex items-center justify-between border-b pb-2">
+                      <span id="cs-inspector-title" class="font-bold text-sm text-amber-700">Thuộc tính phần tử đang chọn</span>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-semibold text-gray-700">
+                        <input type="checkbox" id="cs-w-visible" onchange="csUpdateSelectedFromForm()" class="w-4 h-4 accent-amber-600 rounded">
+                        <span>Hiển thị</span>
+                      </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Loại phần tử (Item Type):</label>
+                        <select id="cs-w-type" onchange="csOnTypeChange()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold text-gray-800">
+                          <option value="1">Giờ : Phút (HH:MM)</option>
+                          <option value="2">Chỉ Giờ (HH)</option>
+                          <option value="3">Chỉ Phút (MM)</option>
+                          <option value="4">Thứ trong tuần (Thứ hai..CN)</option>
+                          <option value="5">Ngày Dương lịch (dd-MM-yyyy)</option>
+                          <option value="6">Ngày Âm lịch (dd-MM-yyyy)</option>
+                          <option value="7">Nhiệt độ (°C)</option>
+                          <option value="8">Điện áp / % Pin (2.7V / 85%)</option>
+                          <option value="9">Biểu tượng Pin (Battery Icon)</option>
+                          <option value="10">Biểu tượng Bluetooth (BLE)</option>
+                          <option value="11">Bảng Lịch Tháng Mini (Mini Calendar)</option>
+                          <option value="12">Khung / Hộp Đen / Đường kẻ (Box/Line)</option>
+                          <option value="13">★ Chữ Tiếng Việt / Châm ngôn (Unicode Text)</option>
+                          <option value="14">🖼️ Hình ảnh tĩnh / Sticker / Logo (Image)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Kiểu định dạng (Format):</label>
+                        <select id="cs-w-fmt" onchange="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold text-gray-800"></select>
+                      </div>
+                    </div>
+
+                    <!-- Tọa độ X, Y & Căn lề -->
+                    <div class="grid grid-cols-3 gap-2.5">
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Tọa độ X (px):</label>
+                        <input type="number" id="cs-w-x" min="-50" max="250" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono font-bold">
+                      </div>
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Tọa độ Y (px):</label>
+                        <input type="number" id="cs-w-y" min="-50" max="250" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono font-bold">
+                      </div>
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Điểm neo căn lề:</label>
+                        <select id="cs-w-align" onchange="csUpdateSelectedFromForm()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold">
+                          <option value="0">Căn Trái tại X</option>
+                          <option value="1">Căn Giữa tại X</option>
+                          <option value="2">Căn Phải tại X</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <!-- Nhóm tùy chỉnh Chữ Tiếng Việt Unicode / Châm ngôn (Chỉ hiện khi Type = 13) -->
+                    <div id="cs-unicode-props" class="hidden space-y-2.5 pt-2 border-t border-indigo-100 bg-indigo-50/50 p-3 rounded-lg">
+                      <div class="flex items-center justify-between gap-2">
+                        <label class="text-indigo-900 font-bold">Nội dung Tiếng Việt (hỗ trợ xuống dòng):</label>
+                        <button type="button" onclick="csRandomQuote()" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">
+                          🎲 Gợi ý câu vui
+                        </button>
+                      </div>
+                      <textarea id="cs-w-utext" rows="2" oninput="csUpdateSelectedFromForm()" placeholder="Nhập câu châm ngôn, lời nhắc tiếng Việt..." class="w-full px-2.5 py-1.5 border border-indigo-300 rounded-lg bg-white font-semibold text-gray-800"></textarea>
+                      <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                          <label class="text-gray-600 font-medium block mb-1">Font Tiếng Việt Pixel:</label>
+                          <select id="cs-w-ufont" onchange="csUpdateSelectedFromForm()" class="w-full px-2 py-1.5 border border-indigo-300 rounded-lg bg-white font-semibold text-indigo-900">
+                            <optgroup label="Font Pixel Tiếng Việt Đậm (Bold)">
+                              <option value="b8">Pixel Bold 8px (Nhỏ gọn)</option>
+                              <option value="b9">Pixel Bold 9px</option>
+                              <option value="b10">Pixel Bold 10px</option>
+                              <option value="b11">Pixel Bold 11px</option>
+                              <option value="b12" selected>Pixel Bold 12px (Chuẩn đẹp)</option>
+                              <option value="b13">Pixel Bold 13px</option>
+                              <option value="b14">Pixel Bold 14px</option>
+                              <option value="b15">Pixel Bold 15px</option>
+                              <option value="b16">Pixel Bold 16px (To rõ)</option>
+                              <option value="b18">Pixel Bold 18px</option>
+                              <option value="b20">Pixel Bold 20px</option>
+                              <option value="b22">Pixel Bold 22px</option>
+                              <option value="b24">Pixel Bold 24px (Tiêu đề lớn)</option>
+                            </optgroup>
+                            <optgroup label="Font Pixel Tiếng Việt Mảnh (Regular)">
+                              <option value="r8">Pixel Regular 8px</option>
+                              <option value="r9">Pixel Regular 9px</option>
+                              <option value="r10">Pixel Regular 10px</option>
+                            </optgroup>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="text-gray-600 font-medium block mb-1">Khoảng cách dòng (px):</label>
+                          <input type="number" id="cs-w-ulinegap" min="0" max="12" value="2" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-indigo-300 rounded-lg bg-white font-mono font-bold">
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Nhóm tùy chỉnh Font GLCD thật trong ROM/Flash & Scale (Chỉ hiện cho Text widgets 1..8) -->
+                    <div id="cs-text-props" class="space-y-2 pt-2 border-t border-gray-100">
+                      <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                        <div class="sm:col-span-2">
+                          <label class="text-gray-500 font-medium block mb-1">Font:</label>
+                          <select id="cs-w-font" onchange="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold text-indigo-800">
+                            <optgroup label="Font Chữ &amp; Số (Đầy đủ chữ cái + số)">
+                              <option value="4"> • Verdana 12×15 (Đậm • Tiếng Việt)</option>
+                              <option value="1"> • Arial Narrow 8×13 (Nhỏ • Tiếng Việt)</option>
+                              <option value="3"> • Courier 8×12 (Monospace ASCII)</option>
+                            </optgroup>
+                            <optgroup label="Font Số cỡ vừa &amp; nhỏ (Chỉ gồm số 0–9)">
+                              <option value="5"> • Helvetica 20×27 (Số cỡ vừa)</option>
+                              <option value="2"> • Font 6×9 (Số nhỏ 9px)</option>
+                              <option value="0"> • Tiny 3×5 (Số siêu nhỏ 5px)</option>
+                            </optgroup>
+                            <optgroup label="Font Số cỡ lớn (Chỉ gồm số 0–9)">
+                              <option value="10"> • Tự nhiên (39×45)</option>
+                              <option value="11"> • Chữ Treo (40×67)</option>
+                              <option value="12"> • Đèn Neon (48×49)</option>
+                              <option value="13"> • Creato Display (43×59)</option>
+                              <option value="14"> • Card Caps (45×53)</option>
+                              <option value="15"> • Block (38×59)</option>
+                              <option value="16"> • Happy (39×51)</option>
+                              <option value="17"> • Bo góc (37×54)</option>
+                              <option value="18"> • Digital-7 (32×56)</option>
+                              <option value="19"> • Retro (43×57)</option>
+                              <option value="20"> • Super Mario (50×64)</option>
+                              <option value="21"> • Flipped Card (40×60)</option>
+                              <option value="22"> • Chân Mèo (40×63)</option>
+                              <option value="23"> • Trái tim (31×61)</option>
+                              <option value="24"> • Sticky Note (45×52)</option>
+                            </optgroup>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="text-gray-500 font-medium block mb-1">Phóng đại (Scale):</label>
+                          <select id="cs-w-scale" onchange="csUpdateSelectedFromForm()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-bold">
+                            <option value="1">1× (Chuẩn)</option>
+                            <option value="2">2× (Gấp đôi)</option>
+                            <option value="3">3× (Gấp ba)</option>
+                            <option value="4">4× (Cực đại)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label class="text-gray-500 font-medium block mb-1">Giãn chữ (Gap px):</label>
+                          <input type="number" id="cs-w-gap" min="0" max="15" value="1" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono">
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Nhóm tùy chỉnh Hình Ảnh Tĩnh / Sticker / Logo (Chỉ hiện khi Type = 14) -->
+                    <div id="cs-image-props" class="hidden space-y-2.5 pt-2 border-t border-teal-100 bg-teal-50/50 p-3 rounded-lg">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div class="min-w-0">
+                          <label class="text-teal-900 font-bold block mb-1">Tải ảnh từ máy (.png, .jpg, .svg...):</label>
+                          <label class="w-full max-w-full overflow-hidden px-3 py-1.5 border border-teal-400 rounded-lg bg-white hover:bg-teal-50 text-teal-800 font-semibold flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs transition">
+                            <i class="fa fa-file-image-o shrink-0"></i>
+                            <span id="cs-w-imgname" class="truncate block max-w-full">Chọn file ảnh...</span>
+                            <input type="file" id="cs-w-imgfile" accept="image/*" onchange="csOnImageFileUpload(event)" class="hidden">
+                          </label>
+                        </div>
+                        <div class="min-w-0">
+                          <label class="text-teal-900 font-bold block mb-1">Hoặc chọn Sticker Pixel có sẵn:</label>
+                          <select id="cs-w-sticker" onchange="csOnStickerSelect(this.value)" class="w-full px-2 py-1.5 border border-teal-300 rounded-lg bg-white font-semibold text-teal-900">
+                            <option value="cat_sleep">🐱 Mèo ngủ dưới trăng (32×14)</option>
+                            <option value="cat_awake">🐾 Mèo ngồi tắm nắng (24×18)</option>
+                            <option value="coffee">☕ Ly cà phê nóng (24×18)</option>
+                            <option value="heart">❤️ Trái tim Pixel (24×18)</option>
+                            <option value="music">🎵 Nốt nhạc Retro (24×15)</option>
+                            <option value="custom">-- Đang dùng ảnh tải lên --</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-3 gap-2.5 items-end">
+                        <div>
+                          <label class="text-gray-600 font-medium block mb-1">Rộng W (px):</label>
+                          <input type="number" id="cs-w-imgw" min="4" max="212" value="48" oninput="csOnImageSizeInput('w')" class="w-full px-2 py-1.5 border border-teal-300 rounded-lg bg-white font-mono font-bold">
+                        </div>
+                        <div>
+                          <label class="text-gray-600 font-medium block mb-1">Cao H (px):</label>
+                          <input type="number" id="cs-w-imgh" min="4" max="212" value="24" oninput="csOnImageSizeInput('h')" class="w-full px-2 py-1.5 border border-teal-300 rounded-lg bg-white font-mono font-bold">
+                        </div>
+                        <label class="inline-flex items-center gap-1.5 pb-1.5 cursor-pointer select-none font-semibold text-teal-900">
+                          <input type="checkbox" id="cs-w-imglock" checked onchange="csUpdateSelectedFromForm()" class="w-4 h-4 accent-teal-600 rounded">
+                          <span>Giữ tỷ lệ</span>
+                        </label>
+                      </div>
+
+                      <!-- Nhóm nút thao tác nhanh tương tự Tab Truyền hình ảnh -->
+                      <div class="pt-1 space-y-1.5">
+                        <div class="grid grid-cols-2 gap-1.5">
+                          <button type="button" onclick="csImgQuickAction('reload')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-refresh"></i> Tải lại
+                          </button>
+                          <button type="button" onclick="csImgQuickAction('stretch')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-arrows-alt"></i> Kéo giãn vừa màn
+                          </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                          <button type="button" onclick="csImgQuickAction('contain')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-compress"></i> Vừa khít màn hình
+                          </button>
+                          <button type="button" onclick="csImgQuickAction('100')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-search"></i> Đặt lại 100%
+                          </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-1.5">
+                          <button type="button" onclick="csImgQuickAction('rot_cw')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-rotate-right"></i> Xoay thuận 90°
+                          </button>
+                          <button type="button" onclick="csImgQuickAction('rot_ccw')" class="bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-rotate-left"></i> Xoay ngược 90°
+                          </button>
+                        </div>
+                        <div>
+                          <button type="button" onclick="csImgQuickAction('rot_reset')" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-1.5 px-2 rounded-lg text-xs font-semibold transition shadow-2xs flex items-center justify-center gap-1">
+                            <i class="fa fa-undo"></i> Đặt lại xoay
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center pt-1">
+                        <div>
+                          <label class="text-gray-600 font-medium block mb-1">Chế độ lọc 1-bit E-Ink:</label>
+                          <select id="cs-w-imgdither" onchange="csUpdateSelectedFromForm()" class="w-full px-2 py-1.5 border border-teal-300 rounded-lg bg-white font-semibold text-gray-800">
+                            <option value="0">Ngưỡng sắc nét (Hợp Logo / Icon / Chữ)</option>
+                            <option value="1">Trộn hạt Dither (Hợp Ảnh chụp / Chân dung)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <div class="flex justify-between text-gray-600 font-medium mb-1">
+                            <span>Độ đậm / Ngưỡng đen trắng:</span>
+                            <span id="cs-w-imgthresh-val" class="font-mono font-bold text-teal-800">128</span>
+                          </div>
+                          <input type="range" id="cs-w-imgthresh" min="15" max="240" value="128" oninput="csUpdateSelectedFromForm()" class="w-full accent-teal-600 cursor-pointer">
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Nhóm tùy chỉnh Kích thước Rộng x Cao (Chỉ hiện cho Khung/Hộp & Lịch Tháng Mini) -->
+                    <div id="cs-size-props" class="hidden grid-cols-2 gap-2.5 pt-2 border-t border-gray-100">
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Chiều rộng W (px):</label>
+                        <input type="number" id="cs-w-width" min="1" max="212" value="80" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono font-bold">
+                      </div>
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Chiều cao H (px):</label>
+                        <input type="number" id="cs-w-height" min="1" max="212" value="40" oninput="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg font-mono font-bold">
+                      </div>
+                    </div>
+
+                    <!-- Màu sắc & Nền -->
+                    <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-100">
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Màu nét vẽ / chữ:</label>
+                        <select id="cs-w-invert" onchange="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold">
+                          <option value="0">Mực Đen (Vẽ trên nền trắng)</option>
+                          <option value="1">Mực Trắng (Vẽ đè lên hộp đen)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="text-gray-500 font-medium block mb-1">Nền bao quanh chữ:</label>
+                        <select id="cs-w-trans" onchange="csUpdateSelectedFromForm()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg bg-white font-semibold">
+                          <option value="1">Trong suốt (Không đè khung dưới)</option>
+                          <option value="0">Tô nền đặc (Xóa vùng dưới chữ)</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div class="p-6 bg-white rounded-xl shadow-sm border border-gray-100 space-y-4">
             <div class="flex justify-between items-center border-b pb-3">
                 <h3 class="font-bold text-gray-700 text-lg flex items-center gap-2">
-                <i class="fa fa-th-large text-amber-500"></i> Chọn mẫu giao diện màn hình
+                <i class="fa fa-th-large text-amber-500"></i> Mẫu giao diện màn hình có sẵn
                 </h3>
                 <span class="text-xs text-gray-400">Kích thước tham khảo: 212 x 104 pixels</span>
             </div>
@@ -650,6 +1096,21 @@
                       </button>
                   </div>
                   </div>
+
+                <!-- Mẫu 20: Giao diện Tự Thiết Kế (Mode 19) -->
+                <div class="border-2 border-amber-400 rounded-xl p-4 flex flex-col items-center space-y-3 hover:shadow-md transition-all bg-amber-50/40">
+                  <div class="w-full h-32 bg-white border border-amber-200 rounded-lg overflow-hidden shadow-inner flex flex-col items-center justify-center p-2 text-amber-600">
+                      <i class="fa fa-sliders text-4xl mb-1"></i>
+                      <span class="text-xs font-bold">Giao diện tự thiết kế</span>
+                  </div>
+                  <div class="w-full text-center">
+                      <h4 class="font-semibold text-gray-800">Mẫu 20 • Tự Thiết Kế</h4>
+                      <p class="text-xs text-gray-500 mb-3">Hiển thị bố cục đã lưu từ Studio Tự Thiết Kế<br>(Firmware 1.0 trở lên)</p>
+                      <button onclick="selectWatchFace(19)" class="watch-face-btn w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-lg text-sm font-medium transition-all shadow-sm">
+                      Chuyển sang chế độ tự thiết kế
+                      </button>
+                  </div>
+                </div>
 
             </div>
             </div>
@@ -1117,6 +1578,7 @@
 
   <script src="https://cdn.sheetjs.com/crc-32-latest/package/crc32.js"></script>
   <script src="pixel_fonts.js"></script>
+  <script src="glcd_fonts.js"></script>
 
   <script>
 
@@ -1410,6 +1872,7 @@
 
         enableWatchFaceButtons();
         setFirmwareButtonsState(true);
+        if (typeof csUpdateStudioAccessState === 'function') csUpdateStudioAccessState();
 
         connectButton.innerHTML = '<i class="fa fa-disconnect"></i> Ngắt kết nối';
         connectButton.disabled = false;
@@ -1784,6 +2247,7 @@
 
       disableWatchFaceButtons();
       setFirmwareButtonsState(false);
+      if (typeof csUpdateStudioAccessState === 'function') csUpdateStudioAccessState();
       console.log('Thiết bị đã bị ngắt kết nối.');
     }
 
@@ -1814,6 +2278,9 @@
       activeBtn.className = "flex-1 min-w-[140px] justify-center bg-amber-500 text-white px-4 py-2.5 rounded-lg flex items-center gap-2 font-medium shadow-md transition-all";
       if (tabId === 'tab6' && typeof renderActiveDashboard === 'function') {
           renderActiveDashboard();
+      }
+      if (tabId === 'tab4' && typeof csRenderCanvas === 'function') {
+          csRenderCanvas();
       }
   }
 
@@ -2111,17 +2578,42 @@
         ctx.drawImage(originalImageObj, dX, dY, dW, dH);
         ctx.restore();
 
-        // 3. Quét pixel và lọc ngưỡng đen trắng (Thresholding)
+        // 3. Quét pixel và lọc ngưỡng đen trắng (Thresholding) hoặc trộn hạt Floyd-Steinberg Dither
         const imgData = ctx.getImageData(0, 0, cWidth, cHeight);
         const data = imgData.data;
+        const useDither = document.getElementById('tab2-dither-select')?.value === '1';
 
-        for (let i = 0; i < data.length; i += 4) {
-            let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            let v = gray >= threshold ? 255 : 0;
+        if (useDither) {
+            const lum = new Float32Array(cWidth * cHeight);
+            for (let i = 0, p = 0; i < lum.length; i++, p += 4) {
+                lum[i] = 0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2];
+            }
+            for (let y = 0; y < cHeight; y++) {
+                for (let x = 0; x < cWidth; x++) {
+                    const idx = y * cWidth + x;
+                    const oldVal = lum[idx];
+                    const newVal = oldVal >= threshold ? 255 : 0;
+                    const err = oldVal - newVal;
+                    const p = idx * 4;
+                    data[p] = data[p + 1] = data[p + 2] = newVal;
+                    data[p + 3] = 255;
+                    if (x + 1 < cWidth) lum[idx + 1] += err * (7 / 16);
+                    if (y + 1 < cHeight) {
+                        if (x > 0) lum[idx + cWidth - 1] += err * (3 / 16);
+                        lum[idx + cWidth] += err * (5 / 16);
+                        if (x + 1 < cWidth) lum[idx + cWidth + 1] += err * (1 / 16);
+                    }
+                }
+            }
+        } else {
+            for (let i = 0; i < data.length; i += 4) {
+                let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                let v = gray >= threshold ? 255 : 0;
 
-            data[i]     = v;
-            data[i + 1] = v;
-            data[i + 2] = v;
+                data[i]     = v;
+                data[i + 1] = v;
+                data[i + 2] = v;
+            }
         }
 
         ctx.putImageData(imgData, 0, 0);
@@ -3688,20 +4180,11 @@
       {
         no: 4,
         version: "1.0",
-        desc: "Phiên bản 1.0<br>- Thêm cài đặt về định dạng giờ 12/24h.<br>- Thêm cài đặt lưới cho lịch tháng.<br>- Bổ sung một số chế độ màn hình dọc.",
-        date: "07/09/2026<br>(dự kiến)",
+        desc: "Phiên bản 1.0<br>- Thêm chế độ màn hình tự thiết kế.<br>- Cải thiện kết nối Bluetooth.<br>- Fix lỗi OTA xịt.",
+        date: "29/11/2026",
         url: "firmware/ONE-2.13L-V1.0.bin",
-        active: false
-      },
-      {
-        no: 5,
-        version: "1.1",
-        desc: "Phiên bản 1.1.<br>- Bổ sung chế độ màn hình tự thiết kế.",
-        date: "15/09/2026<br>(dự kiến)",
-        url: "firmware/ONE-2.13L-V1.1.bin",
-        active: false
+        active: true
       }
-
     ];
 
     let isBleConnected = false;
@@ -3942,6 +4425,2157 @@
         }
       }
     }
+
+    // =========================================================================
+    // STUDIO TỰ THIẾT KẾ GIAO DIỆN ĐỒNG HỒ (CUSTOM WATCHFACE BUILDER - MODE 19)
+    // =========================================================================
+    const CS_TYPE_NAMES = {
+      1: 'Giờ:Phút (HH:MM)',
+      2: 'Chỉ Giờ (HH)',
+      3: 'Chỉ Phút (MM)',
+      4: 'Thứ trong tuần',
+      5: 'Ngày Dương',
+      6: 'Ngày Âm lịch',
+      7: 'Nhiệt độ (°C)',
+      8: 'Điện áp Pin',
+      9: 'Icon Pin',
+      10: 'Icon BLE',
+      11: 'Lịch Tháng Mini',
+      12: 'Khung / Hộp / Kẻ',
+      13: '★ Chữ Tiếng Việt',
+      14: '🖼️ Hình ảnh'
+    };
+
+    // Lấy thông tin ngày giờ Dương lịch + Âm lịch thực tế hiện tại (khớp 100% với thuật toán trong src/user_custs1_impl.c)
+    function csGetNowInfo() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1; // 1..12
+      const mday = now.getDate();       // 1..31
+      const wday = now.getDay();        // 0 (CN) .. 6 (T7)
+      const hour = now.getHours();      // 0..23
+      const minute = now.getMinutes();  // 0..59
+      const lunar = (typeof solarToLunar === 'function')
+        ? solarToLunar(year, month, mday)
+        : { lyear: year - 2020, lmonth: month, lday: mday, isLeap: false };
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const h12 = (hour % 12) === 0 ? 12 : (hour % 12);
+      return {
+        year, month, mday, wday, hour, minute,
+        hh24: pad2(hour),
+        hh12: pad2(h12),
+        h12NoPad: String(h12),
+        mm: pad2(minute),
+        dd: pad2(mday),
+        MM: pad2(month),
+        yyyy: String(year),
+        ldd: pad2(lunar.lday),
+        lMM: pad2(lunar.lmonth & 0x7f),
+        lyyyy: String((lunar.lyear ?? (year - 2020)) + 2020)
+      };
+    }
+
+    const CS_WEEKDAY_VN    = ["Ch+ nh&t", "Th' hai", "Th' ba", "Th' t#", "Th' n!m", "Th' s$u", "Th' b%y"];
+    const CS_WEEKDAY_ASCII = ["Ch.Nhat",  "Thu hai", "Thu ba", "Thu tu", "Thu nam", "Thu sau", "Thu bay"];
+    const CS_WEEKDAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+    const CS_WEEKDAY_UPPER = ["CHU NHAT", "THU 2", "THU 3", "THU 4", "THU 5", "THU 6", "THU 7"];
+    const CS_WEEKDAY_LABEL = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+
+    function csGetFormatListForType(type) {
+      const t = csGetNowInfo();
+      const formats = {
+        1: [
+          { val: 0, label: `24 Giờ (${t.hh24}:${t.mm})` },
+          { val: 1, label: `12 Giờ (${t.h12NoPad}:${t.mm})` }
+        ],
+        2: [
+          { val: 0, label: `24 Giờ (${t.hh24})` },
+          { val: 1, label: `12 Giờ (${t.hh12})` }
+        ],
+        3: [
+          { val: 0, label: `Phút chuẩn (${t.mm})` }
+        ],
+        4: [
+          { val: 0, label: `Đầy đủ (${CS_WEEKDAY_LABEL[t.wday]})` },
+          { val: 1, label: `Viết tắt (${CS_WEEKDAY_SHORT[t.wday]})` },
+          { val: 2, label: `In hoa (${CS_WEEKDAY_UPPER[t.wday]})` }
+        ],
+        5: [
+          { val: 0, label: `dd-MM-yyyy (${t.dd}-${t.MM}-${t.yyyy})` },
+          { val: 1, label: `dd/MM/yyyy (${t.dd}/${t.MM}/${t.yyyy})` },
+          { val: 2, label: `dd-MM (${t.dd}-${t.MM})` },
+          { val: 3, label: `Chỉ Ngày dd (${t.dd})` },
+          { val: 4, label: `Tháng-Năm (${t.MM}-${t.yyyy})` }
+        ],
+        6: [
+          { val: 0, label: `Âm lịch ${t.ldd}-${t.lMM}-${t.lyyyy}` },
+          { val: 1, label: `Âm ${t.ldd}-${t.lMM}` },
+          { val: 2, label: `Ngắn gọn (${t.ldd}/${t.lMM})` },
+          { val: 3, label: `Chỉ Ngày Âm (${t.ldd})` }
+        ],
+        7: [
+          { val: 0, label: 'Icon Nhiệt kế + 27°C' },
+          { val: 1, label: 'Chỉ số 27°C (Không icon)' },
+          { val: 2, label: 'Chỉ con số (27)' }
+        ],
+        8: [
+          { val: 0, label: 'Điện áp (2.7V)' },
+          { val: 1, label: 'Phần trăm (85%)' }
+        ],
+        9: [
+          { val: 0, label: 'Pin chuẩn (16×9 px)' },
+          { val: 1, label: 'Thanh 5 vạch rời' }
+        ],
+        10: [
+          { val: 1, label: 'Biểu tượng Bluetooth (Chỉ hiện khi đang kết nối)' }
+        ],
+        11: [
+          { val: 3, label: 'Đầy đủ Thanh T2..CN + Lưới' },
+          { val: 2, label: 'Có Thanh T2..CN (Không lưới)' },
+          { val: 1, label: 'Chỉ Lưới ngày (Không tiêu đề)' },
+          { val: 0, label: 'Tối giản (Chỉ các con số ngày)' }
+        ],
+        12: [
+          { val: 1, label: 'Hộp đặc tô kín (Filled Box)' },
+          { val: 0, label: 'Khung viền rỗng 1px (Outline)' },
+          { val: 4, label: 'Khung viền bo góc (Rounded)' },
+          { val: 2, label: 'Đường nét đứt Ngang' },
+          { val: 3, label: 'Đường nét đứt Dọc' }
+        ],
+        13: [
+          { val: 1, label: 'Phóng đại 1× (Sắc nét chuẩn)' },
+          { val: 2, label: 'Phóng đại 2× (To gấp đôi)' },
+          { val: 3, label: 'Phóng đại 3× (Cực lớn)' }
+        ],
+        14: [
+          { val: 1, label: 'Phóng đại 1× (Chuẩn theo kích thước W×H)' },
+          { val: 2, label: 'Phóng đại 2× (Gấp đôi pixel)' },
+          { val: 3, label: 'Phóng đại 3× (Gấp ba pixel)' }
+        ]
+      };
+      return formats[type] || [{ val: 0, label: 'Mặc định' }];
+    }
+
+    const CS_FUN_QUOTES = [
+      "Đừng bỏ cuộc!\nHôm nay sẽ tuyệt vời",
+      "Cà phê sữa đá thôi!",
+      "Bình tĩnh sống • Chill",
+      "Code chạy mượt không bug!",
+      "Uống nước đi bạn yêu!",
+      "Vạn sự tùy duyên",
+      "Cố lên, sắp cuối tuần rồi!",
+      "Tiền vào như nước!",
+      "Sống trọn từng khoảnh khắc"
+    ];
+
+    // =========================================================================
+    // BỘ GIẢI MÃ & VẼ FONT GLCD THỰC TẾ 100% TỪ ROM & SPI FLASH (epd_gui.c)
+    // =========================================================================
+    const CS_GLCD_TABLES = {};
+    (function decodeAllGlcdFonts() {
+      const src = window.HMCLOCK_GLCD_FONTS_B64 || {};
+      for (const key of Object.keys(src)) {
+        try {
+          const binStr = atob(src[key]);
+          const arr = new Uint8Array(binStr.length);
+          for (let i = 0; i < binStr.length; i++) {
+            arr[i] = binStr.charCodeAt(i);
+          }
+          CS_GLCD_TABLES[key] = arr;
+        } catch (e) {
+          console.warn('Decode GLCD font error:', key, e);
+        }
+      }
+    })();
+
+    function csResolveGlcdFont(fontId) {
+      return CS_GLCD_TABLES[fontId] || CS_GLCD_TABLES[String(fontId)] || CS_GLCD_TABLES[4] || null;
+    }
+
+    function csGetGlcdCharWidth(chCode, font) {
+      if (!font || font.length < 5) return 0;
+      const firstChar = font[0];
+      const maxWidth = font[1];
+      const height = font[2];
+      const charCount = font[3];
+      if (chCode < firstChar || chCode > (firstChar + charCount)) return 0;
+      const bytesHigh = (height % 8) > 0 ? (Math.floor(height / 8) + 1) : Math.floor(height / 8);
+      const bytesPerChar = maxWidth * bytesHigh + 1;
+      const offset = (chCode - firstChar) * bytesPerChar + 4;
+      return font[offset] || 0;
+    }
+
+    function csGetGlcdStringWidth(gap, str, font, scale) {
+      if (!str || !font) return 0;
+      const sc = Math.max(1, scale || 1);
+      let w = 0;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if ((code & 0x80) === 0) {
+          w += csGetGlcdCharWidth(code, font) * sc + gap;
+        }
+      }
+      return w >= gap ? (w - gap) : 0;
+    }
+
+    // Vẽ đúng từng bit từ bảng font MikroElektronika X-GLCD giống hệt draw_ascii_char_scaled() trong epd_gui.c
+    function csDrawGlcdCharToBuffer(buf, W, H, x, y, chCode, font, fgBit, bgBit, scale) {
+      if (!font || font.length < 5) return 0;
+      const firstChar = font[0];
+      const maxWidth = font[1];
+      const height = font[2];
+      const charCount = font[3];
+      if (chCode < firstChar || chCode > (firstChar + charCount)) return 0;
+
+      const sc = Math.max(1, scale || 1);
+      const bytesHigh = (height % 8) > 0 ? (Math.floor(height / 8) + 1) : Math.floor(height / 8);
+      const bytesPerChar = maxWidth * bytesHigh + 1;
+      const pStart = (chCode - firstChar) * bytesPerChar + 4;
+      const varWidth = font[pStart] || 0;
+      const pData = pStart + 1;
+
+      for (let i = 0; i < varWidth; i++) {
+        for (let j = 0; j < bytesHigh; j++) {
+          const dat = font[pData + i * bytesHigh + j];
+          for (let bit = 0; bit < 8; bit++) {
+            const row = j * 8 + bit;
+            if (row >= height) continue;
+            const px = x + i * sc;
+            const py = y + row * sc;
+            const isSet = (dat & (1 << bit)) !== 0;
+            const colorBit = isSet ? fgBit : bgBit;
+            if (colorBit < 0) continue; // Nền trong suốt
+            for (let dy = 0; dy < sc; dy++) {
+              const ny = py + dy;
+              if (ny < 0 || ny >= H) continue;
+              for (let dx = 0; dx < sc; dx++) {
+                const nx = px + dx;
+                if (nx < 0 || nx >= W) continue;
+                buf[ny * W + nx] = colorBit;
+              }
+            }
+          }
+        }
+      }
+      return varWidth * sc;
+    }
+
+    function csDrawGlcdStringToBuffer(buf, W, H, x, y, gap, str, font, fgBit, bgBit, scale) {
+      if (!str || !font) return;
+      let curX = Math.round(x);
+      const curY = Math.round(y);
+      const sc = Math.max(1, scale || 1);
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if ((code & 0x80) === 0) {
+          const w = csDrawGlcdCharToBuffer(buf, W, H, curX, curY, code, font, fgBit, bgBit, sc);
+          curX += w + gap;
+        }
+      }
+    }
+
+    // Cho phép người dùng nạp thử file font .bin hoặc .c bất kỳ từ GLCD Font Creator
+    async function csLoadExternalGlcdFont(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        let bytes = null;
+        if (file.name.toLowerCase().endsWith('.bin')) {
+          const ab = await file.arrayBuffer();
+          bytes = new Uint8Array(ab);
+        } else {
+          let txt = await file.text();
+          txt = txt.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+          const bStart = txt.indexOf('{');
+          const bEnd = txt.indexOf('};', bStart);
+          if (bStart === -1 || bEnd === -1) throw new Error('Không tìm thấy mảng C { ... }; trong file!');
+          const tokens = txt.slice(bStart + 1, bEnd).split(',').map(s => s.trim()).filter(Boolean);
+          const arr = [];
+          for (const t of tokens) {
+            if (t.length >= 3 && t[0] === "'" && t[t.length - 1] === "'") arr.push(t.charCodeAt(1));
+            else {
+              const n = Number(t);
+              if (!Number.isNaN(n)) arr.push(n & 0xFF);
+            }
+          }
+          bytes = new Uint8Array(arr);
+        }
+        if (!bytes || bytes.length < 8 || bytes[1] === 0 || bytes[2] === 0) {
+          throw new Error('Header GLCD Font không hợp lệ!');
+        }
+        const cur = csState.items[csState.selectedIdx];
+        const targetFontId = (cur && cur.type >= 1 && cur.type <= 8) ? cur.p1 : 10;
+        CS_GLCD_TABLES[targetFontId] = bytes;
+        csRenderCanvas();
+        alert(`Đã nạp thành công font GLCD "${file.name}" (${bytes[1]}×${bytes[2]} px, ${bytes[3]} ký tự) vào slot Font #${targetFontId} để xem trước!`);
+      } catch (err) {
+        alert('Lỗi đọc file font GLCD: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    // =========================================================================
+    // BỘ DỰNG BITMAP 1-BIT CHO CHỮ TIẾNG VIỆT UNICODE / CHÂM NGÔN (TYPE = 13)
+    // =========================================================================
+    function csBuildUnicodeBitmap(w) {
+      const rawText = (w.utext != null && String(w.utext).trim() !== '') ? String(w.utext) : 'Đừng bỏ cuộc!';
+      const lines = rawText.split(/\r?\n/).slice(0, 4);
+      const fontKey = w.ufont || 'b12';
+      const lineGap = Math.max(0, Math.min(12, w.ulinegap ?? 2));
+      const pilFont = (window.PIL_FONTS && window.PIL_FONTS[fontKey]) || (window.PIL_FONTS && window.PIL_FONTS['b12']) || null;
+
+      if (!pilFont) {
+        return { width: 10, height: 10, rowBytes: 2, bytes: new Uint8Array(20) };
+      }
+
+      // Tính kích thước từng dòng từ bảng glyph PIL_FONTS
+      const lineMetrics = lines.map(line => {
+        let cx = 0, minY = 999, maxY = -999, maxX = 0;
+        for (const ch of line) {
+          const g = pilFont[ch] || pilFont[' '] || pilFont['?'];
+          if (!g) continue;
+          const [adv, dx, dy, gw, gh] = g;
+          if (gw > 0 && gh > 0) {
+            if (dy < minY) minY = dy;
+            if (dy + gh > maxY) maxY = dy + gh;
+            if (cx + dx + gw > maxX) maxX = cx + dx + gw;
+          }
+          cx += adv;
+        }
+        const wLine = Math.max(cx, maxX, 4);
+        const yTop = minY === 999 ? 0 : minY;
+        const yBot = maxY === -999 ? 10 : maxY;
+        return { line, wLine, yTop, hLine: Math.max(6, yBot - yTop) };
+      });
+
+      const totalW = Math.min(212, Math.max(4, ...lineMetrics.map(m => m.wLine)));
+      let totalH = 0;
+      lineMetrics.forEach((m, i) => {
+        totalH += m.hLine + (i < lineMetrics.length - 1 ? lineGap : 0);
+      });
+      totalH = Math.min(104, Math.max(6, totalH));
+
+      const rowBytes = (totalW + 7) >> 3;
+      const bytes = new Uint8Array(rowBytes * totalH);
+
+      let curY = 0;
+      for (const m of lineMetrics) {
+        let startX = 0;
+        if (w.align === 1) startX = Math.floor((totalW - m.wLine) / 2);
+        else if (w.align === 2) startX = Math.max(0, totalW - m.wLine);
+
+        let cx = startX;
+        for (const ch of m.line) {
+          const g = pilFont[ch] || pilFont[' '] || pilFont['?'];
+          if (!g) continue;
+          const [adv, dx, dy, gw, gh, b64] = g;
+          if (gw > 0 && gh > 0 && b64) {
+            const raw = atob(b64);
+            const gRowBytes = (gw + 7) >> 3;
+            for (let r = 0; r < gh; r++) {
+              const py = curY + (dy - m.yTop) + r;
+              if (py < 0 || py >= totalH) continue;
+              for (let c = 0; c < gw; c++) {
+                const px = cx + dx + c;
+                if (px < 0 || px >= totalW) continue;
+                const byteVal = raw.charCodeAt(r * gRowBytes + (c >> 3));
+                if (byteVal & (0x80 >> (c & 7))) {
+                  bytes[py * rowBytes + (px >> 3)] |= (0x80 >> (px & 7));
+                }
+              }
+            }
+          }
+          cx += adv;
+        }
+        curY += m.hLine + lineGap;
+      }
+
+      w.p1 = totalW;
+      w.p2 = totalH;
+      w._bmpCache = { width: totalW, height: totalH, rowBytes, bytes };
+      return w._bmpCache;
+    }
+
+    function csRandomQuote() {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur || cur.type !== 13) return;
+      csPushHistory();
+      const pick = CS_FUN_QUOTES[Math.floor(Math.random() * CS_FUN_QUOTES.length)];
+      cur.utext = pick;
+      const inp = document.getElementById('cs-w-utext');
+      if (inp) inp.value = pick;
+      csSaveLocal();
+      csRenderCanvas();
+    }
+
+    // =========================================================================
+    // BỘ DỰNG BITMAP 1-BIT CHO HÌNH ẢNH TĨNH / STICKER PIXEL (TYPE = 14)
+    // =========================================================================
+    const CS_PIXEL_STICKERS = {
+      cat_sleep: {
+        w: 32, h: 16,
+        rows: [
+          "....##..........##..............",
+          "...#..#........#..#.............",
+          "..#....########....#.........###",
+          "..#................#........#..#",
+          ".#...###......###...########...#",
+          ".#..................#..........#",
+          ".#.....#..##..#.....#..........#",
+          ".#........##........#.........#.",
+          "..#................#..........#.",
+          "...################..........#..",
+          "..#..........................#..",
+          ".#...####............####....#..",
+          ".#..#....#..........#....#..#...",
+          ".############################..."
+        ]
+      },
+      cat_awake: {
+        w: 24, h: 20,
+        rows: [
+          "..##..............##....",
+          ".#..#............#..#...",
+          ".#...#..........#...#...",
+          "#.....##########.....#..",
+          "#....................#..",
+          "#....###......###....#..",
+          "#....###......###....#..",
+          "#....................#..",
+          "###.......##.......###..",
+          "..#......####......#....",
+          ".###..............###...",
+          "..#................#....",
+          "...################.....",
+          ".....#..........#.......",
+          "....#............#......",
+          "....#...#....#...#......",
+          "....#...#....#...#......",
+          "....#####....#####......"
+        ]
+      },
+      coffee: {
+        w: 24, h: 22,
+        rows: [
+          ".......#.....#..........",
+          "......#.....#...........",
+          ".......#.....#..........",
+          "......#.....#...........",
+          "........................",
+          "..################......",
+          "..#..............#####..",
+          "..#..............#...#..",
+          "..#..............#...#..",
+          "..#..............#...#..",
+          "..#..............#####..",
+          "...#............#.......",
+          "...#............#.......",
+          "....#..........#........",
+          ".....##########.........",
+          "........................",
+          ".####################...",
+          "..##################...."
+        ]
+      },
+      heart: {
+        w: 24, h: 20,
+        rows: [
+          "....#####......#####....",
+          "..#########..#########..",
+          ".######################.",
+          "########################",
+          "########################",
+          "########################",
+          "########################",
+          ".######################.",
+          "..####################..",
+          "...##################...",
+          "....################....",
+          ".....##############.....",
+          "......############......",
+          ".......##########.......",
+          "........########........",
+          ".........######.........",
+          "..........####..........",
+          "...........##..........."
+        ]
+      },
+      music: {
+        w: 24, h: 22,
+        rows: [
+          "........##############..",
+          "........##############..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "........##..........##..",
+          "....######......######..",
+          "...#######.....#######..",
+          "..########....########..",
+          "..########....########..",
+          "...######......######..."
+        ]
+      }
+    };
+
+    const CS_IMG_CACHE = {};
+
+    function csEnsureImageCached(src) {
+      if (!src) return null;
+      if (CS_IMG_CACHE[src]) return CS_IMG_CACHE[src];
+      const img = new Image();
+      CS_IMG_CACHE[src] = img;
+      img.onload = () => {
+        csRenderCanvas();
+      };
+      img.src = src;
+      return img;
+    }
+
+    function csFormatShortFileName(name) {
+      if (!name) return '';
+      const str = String(name).trim();
+      if (str.length <= 20) return str;
+      const dotIdx = str.lastIndexOf('.');
+      if (dotIdx > 0 && str.length - dotIdx <= 6) {
+        const ext = str.slice(dotIdx);
+        const base = str.slice(0, dotIdx);
+        return base.slice(0, 11) + '…' + base.slice(-4) + ext;
+      }
+      return str.slice(0, 14) + '…' + str.slice(-5);
+    }
+
+    function csBuildImageBitmap(w) {
+      const tw = Math.max(4, Math.min(212, parseInt(w.imgW || w.p1 || 32, 10)));
+      const th = Math.max(4, Math.min(212, parseInt(w.imgH || w.p2 || 16, 10)));
+      const rot = ((w.imgRot || 0) % 360 + 360) % 360;
+      const rowBytes = (tw + 7) >> 3;
+      const bytes = new Uint8Array(rowBytes * th);
+
+      const stickerKey = w.sticker || (w.imgSrc ? 'custom' : 'cat_sleep');
+      const imgEl = (stickerKey === 'custom' && w.imgSrc) ? csEnsureImageCached(w.imgSrc) : null;
+
+      if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+        const off = document.createElement('canvas');
+        off.width = tw;
+        off.height = th;
+        const octx = off.getContext('2d', { willReadFrequently: true });
+        octx.fillStyle = '#FFFFFF';
+        octx.fillRect(0, 0, tw, th);
+        octx.save();
+        octx.translate(tw / 2, th / 2);
+        octx.rotate((rot * Math.PI) / 180);
+        const drawW = (rot === 90 || rot === 270) ? th : tw;
+        const drawH = (rot === 90 || rot === 270) ? tw : th;
+        octx.drawImage(imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+        octx.restore();
+        const rgba = octx.getImageData(0, 0, tw, th).data;
+        const lum = new Float32Array(tw * th);
+        for (let i = 0, p = 0; i < lum.length; i++, p += 4) {
+          const a = rgba[p + 3] / 255;
+          const r = rgba[p] * a + 255 * (1 - a);
+          const g = rgba[p + 1] * a + 255 * (1 - a);
+          const b = rgba[p + 2] * a + 255 * (1 - a);
+          lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+        }
+        const thresh = w.imgThresh ?? 128;
+        const useDither = Number(w.imgDither || 0) === 1;
+
+        if (useDither) {
+          for (let y = 0; y < th; y++) {
+            for (let x = 0; x < tw; x++) {
+              const idx = y * tw + x;
+              const oldVal = lum[idx];
+              const isBlack = oldVal < thresh;
+              const newVal = isBlack ? 0 : 255;
+              const err = oldVal - newVal;
+              if (isBlack) {
+                bytes[y * rowBytes + (x >> 3)] |= (0x80 >> (x & 7));
+              }
+              if (x + 1 < tw) lum[idx + 1] += err * (7 / 16);
+              if (y + 1 < th) {
+                if (x > 0) lum[idx + tw - 1] += err * (3 / 16);
+                lum[idx + tw] += err * (5 / 16);
+                if (x + 1 < tw) lum[idx + tw + 1] += err * (1 / 16);
+              }
+            }
+          }
+        } else {
+          for (let y = 0; y < th; y++) {
+            for (let x = 0; x < tw; x++) {
+              if (lum[y * tw + x] < thresh) {
+                bytes[y * rowBytes + (x >> 3)] |= (0x80 >> (x & 7));
+              }
+            }
+          }
+        }
+      } else {
+        // Vẽ Sticker Pixel có sẵn (hỗ trợ xoay 0/90/180/270 và co giãn nearest-neighbor theo tw x th)
+        const st = CS_PIXEL_STICKERS[stickerKey] || CS_PIXEL_STICKERS.cat_sleep;
+        const origW = st.w;
+        const origH = st.rows.length;
+        const rotW = (rot === 90 || rot === 270) ? origH : origW;
+        const rotH = (rot === 90 || rot === 270) ? origW : origH;
+        for (let y = 0; y < th; y++) {
+          const ry = Math.min(rotH - 1, Math.floor((y * rotH) / th));
+          for (let x = 0; x < tw; x++) {
+            const rx = Math.min(rotW - 1, Math.floor((x * rotW) / tw));
+            let sx = rx, sy = ry;
+            if (rot === 90) {
+              sx = ry;
+              sy = origH - 1 - rx;
+            } else if (rot === 180) {
+              sx = origW - 1 - rx;
+              sy = origH - 1 - ry;
+            } else if (rot === 270) {
+              sx = origW - 1 - ry;
+              sy = rx;
+            }
+            const rowStr = st.rows[sy] || '';
+            if (rowStr[sx] === '#') {
+              bytes[y * rowBytes + (x >> 3)] |= (0x80 >> (x & 7));
+            }
+          }
+        }
+      }
+
+      w.p1 = tw;
+      w.p2 = th;
+      w.imgW = tw;
+      w.imgH = th;
+      w._bmpCache = { width: tw, height: th, rowBytes, bytes };
+      return w._bmpCache;
+    }
+
+    function csGetBaseImageDimensions(w) {
+      const stickerKey = w.sticker || (w.imgSrc ? 'custom' : 'cat_sleep');
+      const imgEl = (stickerKey === 'custom' && w.imgSrc) ? csEnsureImageCached(w.imgSrc) : null;
+      let bw = 32, bh = 14;
+      if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+        bw = imgEl.naturalWidth;
+        bh = imgEl.naturalHeight;
+      } else {
+        const st = CS_PIXEL_STICKERS[stickerKey] || CS_PIXEL_STICKERS.cat_sleep;
+        bw = st.w;
+        bh = st.rows.length;
+      }
+      const rot = ((w.imgRot || 0) % 360 + 360) % 360;
+      return (rot === 90 || rot === 270) ? { w: bh, h: bw } : { w: bw, h: bh };
+    }
+
+    function csImgQuickAction(action) {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur || cur.type !== 14) return;
+      csPushHistory();
+
+      const isPortrait = (csState.orientation === 1 || csState.orientation === 3);
+      const scrW = isPortrait ? 104 : 212;
+      const scrH = isPortrait ? 212 : 104;
+      const base = csGetBaseImageDimensions(cur);
+
+      if (action === 'reload') {
+        cur.imgRot = 0;
+        cur.imgThresh = 128;
+        cur.imgDither = 0;
+        const b0 = csGetBaseImageDimensions(cur);
+        const aspect = b0.w / Math.max(1, b0.h);
+        cur.imgAspect = aspect;
+        let tw = Math.min(72, Math.max(12, b0.w));
+        let th = Math.round(tw / aspect);
+        if (th > 72) {
+          th = 72;
+          tw = Math.round(th * aspect);
+        }
+        cur.imgW = Math.max(4, Math.min(scrW, tw));
+        cur.imgH = Math.max(4, Math.min(scrH, th));
+      } else if (action === 'stretch') {
+        cur.x = 0;
+        cur.y = 0;
+        cur.align = 0;
+        cur.imgW = scrW;
+        cur.imgH = scrH;
+      } else if (action === 'contain') {
+        const ratio = Math.min(scrW / Math.max(1, base.w), scrH / Math.max(1, base.h));
+        cur.imgW = Math.max(4, Math.min(scrW, Math.round(base.w * ratio)));
+        cur.imgH = Math.max(4, Math.min(scrH, Math.round(base.h * ratio)));
+        cur.align = 0;
+        cur.x = Math.round((scrW - cur.imgW) / 2);
+        cur.y = Math.round((scrH - cur.imgH) / 2);
+      } else if (action === '100') {
+        cur.imgW = Math.max(4, Math.min(scrW, base.w));
+        cur.imgH = Math.max(4, Math.min(scrH, base.h));
+        cur.imgAspect = cur.imgW / Math.max(1, cur.imgH);
+      } else if (action === 'rot_cw') {
+        cur.imgRot = (((cur.imgRot || 0) + 90) % 360 + 360) % 360;
+        const tmp = cur.imgW;
+        cur.imgW = Math.max(4, Math.min(212, cur.imgH || 16));
+        cur.imgH = Math.max(4, Math.min(212, tmp || 32));
+        cur.imgAspect = cur.imgW / Math.max(1, cur.imgH);
+      } else if (action === 'rot_ccw') {
+        cur.imgRot = (((cur.imgRot || 0) - 90) % 360 + 360) % 360;
+        const tmp = cur.imgW;
+        cur.imgW = Math.max(4, Math.min(212, cur.imgH || 16));
+        cur.imgH = Math.max(4, Math.min(212, tmp || 32));
+        cur.imgAspect = cur.imgW / Math.max(1, cur.imgH);
+      } else if (action === 'rot_reset') {
+        const oldRot = ((cur.imgRot || 0) % 360 + 360) % 360;
+        cur.imgRot = 0;
+        if (oldRot === 90 || oldRot === 270) {
+          const tmp = cur.imgW;
+          cur.imgW = Math.max(4, Math.min(212, cur.imgH || 16));
+          cur.imgH = Math.max(4, Math.min(212, tmp || 32));
+        }
+        cur.imgAspect = cur.imgW / Math.max(1, cur.imgH);
+      }
+
+      cur.p1 = cur.imgW;
+      cur.p2 = cur.imgH;
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csOnStickerSelect(val) {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur || cur.type !== 14) return;
+      csPushHistory();
+      cur.sticker = val;
+      if (val !== 'custom' && CS_PIXEL_STICKERS[val]) {
+        const st = CS_PIXEL_STICKERS[val];
+        cur.imgW = st.w;
+        cur.imgH = st.rows.length;
+        cur.p1 = cur.imgW;
+        cur.p2 = cur.imgH;
+        cur.imgAspect = cur.imgW / cur.imgH;
+      }
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csOnImageFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur || cur.type !== 14) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const img = new Image();
+        img.onload = () => {
+          csPushHistory();
+          CS_IMG_CACHE[dataUrl] = img;
+          cur.imgSrc = dataUrl;
+          cur.imgName = file.name;
+          cur.imgRot = 0;
+          cur.sticker = 'custom';
+          const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+          cur.imgAspect = aspect;
+          let targetW = Math.min(72, Math.max(12, img.naturalWidth));
+          let targetH = Math.round(targetW / aspect);
+          if (targetH > 72) {
+            targetH = 72;
+            targetW = Math.round(targetH * aspect);
+          }
+          cur.imgW = Math.max(8, Math.min(200, targetW));
+          cur.imgH = Math.max(8, Math.min(200, targetH));
+          cur.p1 = cur.imgW;
+          cur.p2 = cur.imgH;
+          csSaveLocal();
+          csSyncUI();
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function csOnImageSizeInput(axis) {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur || cur.type !== 14) return;
+      csRecordFormHistoryDebounced();
+      const lock = document.getElementById('cs-w-imglock')?.checked;
+      const wInput = document.getElementById('cs-w-imgw');
+      const hInput = document.getElementById('cs-w-imgh');
+      let nw = Math.max(4, Math.min(212, parseInt(wInput.value, 10) || 24));
+      let nh = Math.max(4, Math.min(212, parseInt(hInput.value, 10) || 24));
+      const aspect = cur.imgAspect || (cur.imgW && cur.imgH ? cur.imgW / cur.imgH : 1);
+
+      if (lock && aspect > 0) {
+        if (axis === 'w') {
+          nh = Math.max(4, Math.min(212, Math.round(nw / aspect)));
+          hInput.value = String(nh);
+        } else {
+          nw = Math.max(4, Math.min(212, Math.round(nh * aspect)));
+          wInput.value = String(nw);
+        }
+      }
+      cur.imgW = nw;
+      cur.imgH = nh;
+      cur.p1 = nw;
+      cur.p2 = nh;
+      csSaveLocal();
+      csRenderCanvas();
+    }
+
+    const CS_PRESETS = {
+      h1_swiss: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 138, y: 0,   p1: 74, p2: 104 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 69,  y: 10,  p1: 10, scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 8,   y: 63,  p1: 122, p2: 1 },
+          { type: 4,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 6,   y: 68,  p1: 4,  scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 0, fmt: 2, trans: true, x: 84,  y: 68,  p1: 4,  scale: 1, gap: 1 },
+          { type: 6,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 6,   y: 86,  p1: 4,  scale: 1, gap: 1 },
+          { type: 7,  visible: true, invert: true,  align: 1, fmt: 1, trans: true, x: 175, y: 38,  p1: 4,  scale: 2, gap: 1 },
+          { type: 8,  visible: true, invert: true,  align: 1, fmt: 0, trans: true, x: 168, y: 7,   p1: 4,  scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 192, y: 10,  p1: 16, p2: 9 },
+          { type: 10, visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 143, y: 7,   p1: 4,  scale: 1, gap: 1 }
+        ]
+      },
+      classic: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 4,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 2,   y: 3,   p1: 4,  scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 65,  y: 3,   p1: 4,  scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 157, y: 3,   p1: 4,  scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 190, y: 6,   p1: 16, p2: 9 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 106, y: 20,  p1: 11, scale: 1, gap: 3 },
+          { type: 6,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 2,   y: 90,  p1: 4,  scale: 1, gap: 1 },
+          { type: 10, visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 155, y: 89,  p1: 4,  scale: 1, gap: 1 },
+          { type: 7,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 174, y: 89,  p1: 4,  scale: 1, gap: 1 }
+        ]
+      },
+      h2_flip: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 4,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 4,   y: 2,   p1: 4,  scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 68,  y: 2,   p1: 4,  scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 155, y: 2,   p1: 4,  scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 192, y: 5,   p1: 16, p2: 9 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 10,  y: 21,  p1: 84, p2: 62 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 118, y: 21,  p1: 84, p2: 62 },
+          { type: 2,  visible: true, invert: true,  align: 1, fmt: 0, trans: true, x: 52,  y: 25,  p1: 17, scale: 1, gap: 2 },
+          { type: 3,  visible: true, invert: true,  align: 1, fmt: 0, trans: true, x: 160, y: 25,  p1: 17, scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 10,  y: 51,  p1: 84, p2: 2 },
+          { type: 12, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 118, y: 51,  p1: 84, p2: 2 },
+          { type: 6,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 6,   y: 87,  p1: 4,  scale: 1, gap: 1 },
+          { type: 7,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 172, y: 87,  p1: 4,  scale: 1, gap: 1 }
+        ]
+      },
+      h4_bento: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 4, trans: true, x: 2,   y: 2,   p1: 122, p2: 62 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 4, trans: true, x: 2,   y: 67,  p1: 122, p2: 35 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 62,  y: 10,  p1: 10,  scale: 1, gap: 1 },
+          { type: 4,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 6,   y: 70,  p1: 1,   scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 55,  y: 70,  p1: 1,   scale: 1, gap: 1 },
+          { type: 6,  visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 84,  p1: 4,   scale: 1, gap: 1 },
+          { type: 7,  visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 86,  y: 84,  p1: 4,   scale: 1, gap: 1 },
+          { type: 11, visible: true, invert: false, align: 0, fmt: 3, trans: true, x: 127, y: 2,   p1: 83,  p2: 100 }
+        ]
+      },
+      h6_hud: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 0,   y: 0,   p1: 212, p2: 15 },
+          { type: 10, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 4,   y: 0,   p1: 4,   scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 150, y: 1,   p1: 3,   scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 184, y: 3,   p1: 24,  p2: 8 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 4,   y: 18,  p1: 128, p2: 60 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 68,  y: 20,  p1: 18,  scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 136, y: 18,  p1: 72,  p2: 60 },
+          { type: 7,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 172, y: 26,  p1: 4,   scale: 1, gap: 1 },
+          { type: 4,  visible: true, invert: false, align: 1, fmt: 2, trans: true, x: 172, y: 52,  p1: 3,   scale: 1, gap: 1 },
+          { type: 13, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 84,  p1: 100, p2: 14, utext: 'Đừng bỏ cuộc • Cố lên!', ufont: 'b12', ulinegap: 2 }
+        ]
+      },
+      h7_ticket: {
+        orientation: 0, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 4, trans: true, x: 2,   y: 2,   p1: 208, p2: 100 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 3,   y: 3,   p1: 206, p2: 16 },
+          { type: 4,  visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 8,   y: 3,   p1: 4,   scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 156, y: 3,   p1: 4,   scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: true,  align: 0, fmt: 0, trans: true, x: 190, y: 6,   p1: 16,  p2: 9 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 3, trans: true, x: 148, y: 20,  p1: 3,   p2: 80 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 75,  y: 25,  p1: 10,  scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 8,   y: 74,  p1: 134, p2: 1 },
+          { type: 5,  visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 8,   y: 80,  p1: 3,   scale: 1, gap: 1 },
+          { type: 7,  visible: true, invert: false, align: 1, fmt: 1, trans: true, x: 179, y: 30,  p1: 4,   scale: 2, gap: 1 },
+          { type: 6,  visible: true, invert: false, align: 1, fmt: 2, trans: true, x: 179, y: 76,  p1: 4,   scale: 1, gap: 1 }
+        ]
+      },
+      v1_bloc: {
+        orientation: 1, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 1,   y: 1,   p1: 102, p2: 210 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 2,   y: 2,   p1: 100, p2: 22 },
+          { type: 5,  visible: true, invert: true,  align: 1, fmt: 4, trans: true, x: 52,  y: 5,   p1: 4,   scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 1, fmt: 3, trans: true, x: 52,  y: 28,  p1: 19,  scale: 1, gap: 2 },
+          { type: 4,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 90,  p1: 4,   scale: 1, gap: 1 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 2, trans: true, x: 6,   y: 109, p1: 92,  p2: 3 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 4, trans: true, x: 8,   y: 115, p1: 88,  p2: 36 },
+          { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 120, p1: 5,   scale: 1, gap: 1 },
+          { type: 6,  visible: true, invert: false, align: 1, fmt: 1, trans: true, x: 52,  y: 156, p1: 4,   scale: 1, gap: 1 },
+          { type: 13, visible: true, invert: false, align: 1, fmt: 1, trans: true, x: 52,  y: 174, p1: 90,  p2: 14, utext: 'Vạn sự như ý', ufont: 'b11', ulinegap: 2 },
+          { type: 7,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 8,   y: 192, p1: 4,   scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: false, align: 2, fmt: 0, trans: true, x: 96,  y: 192, p1: 4,   scale: 1, gap: 1 }
+        ]
+      },
+      v2_stacked: {
+        orientation: 1, bgColor: 0,
+        items: [
+          { type: 7,  visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 3,   p1: 4,   scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 48,  y: 3,   p1: 4,   scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 84,  y: 6,   p1: 16,  p2: 9 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 20,  p1: 92,  p2: 1 },
+          { type: 2,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 26,  p1: 19,  scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 92,  p1: 92,  p2: 64 },
+          { type: 3,  visible: true, invert: true,  align: 1, fmt: 0, trans: true, x: 52,  y: 96,  p1: 19,  scale: 1, gap: 2 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 6,   y: 161, p1: 92,  p2: 2 },
+          { type: 4,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 166, p1: 4,   scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 181, p1: 3,   scale: 1, gap: 1 },
+          { type: 6,  visible: true, invert: false, align: 1, fmt: 1, trans: true, x: 52,  y: 194, p1: 4,   scale: 1, gap: 1 }
+        ]
+      },
+      v5_weather: {
+        orientation: 1, bgColor: 0,
+        items: [
+          { type: 12, visible: true, invert: false, align: 0, fmt: 4, trans: true, x: 2,   y: 2,   p1: 100, p2: 208 },
+          { type: 10, visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 8,   y: 6,   p1: 4,   scale: 1, gap: 1 },
+          { type: 8,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 46,  y: 6,   p1: 4,   scale: 1, gap: 1 },
+          { type: 9,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 82,  y: 9,   p1: 16,  p2: 9 },
+          { type: 7,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 34,  p1: 4,   scale: 2, gap: 1 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 8,   y: 80,  p1: 88,  p2: 46 },
+          { type: 1,  visible: true, invert: true,  align: 1, fmt: 0, trans: true, x: 52,  y: 90,  p1: 5,   scale: 1, gap: 2 },
+          { type: 4,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 134, p1: 4,   scale: 1, gap: 1 },
+          { type: 5,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 154, p1: 4,   scale: 1, gap: 1 },
+          { type: 12, visible: true, invert: false, align: 0, fmt: 1, trans: true, x: 8,   y: 180, p1: 88,  p2: 22 },
+          { type: 6,  visible: true, invert: true,  align: 1, fmt: 1, trans: true, x: 52,  y: 183, p1: 4,   scale: 1, gap: 1 }
+        ]
+      },
+      // v8_film: {
+      //   orientation: 1, bgColor: 1,
+      //   items: [
+      //     { type: 12, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 8,   y: 8,   p1: 88,  p2: 76 },
+      //     { type: 1,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 26,  p1: 5,   scale: 1, gap: 2 },
+      //     { type: 12, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 8,   y: 92,  p1: 88,  p2: 64 },
+      //     { type: 4,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 97,  p1: 4,   scale: 1, gap: 1 },
+      //     { type: 5,  visible: true, invert: false, align: 1, fmt: 0, trans: true, x: 52,  y: 116, p1: 4,   scale: 1, gap: 1 },
+      //     { type: 6,  visible: true, invert: false, align: 1, fmt: 1, trans: true, x: 52,  y: 135, p1: 4,   scale: 1, gap: 1 },
+      //     { type: 12, visible: true, invert: true,  align: 0, fmt: 1, trans: true, x: 8,   y: 164, p1: 88,  p2: 40 },
+      //     { type: 7,  visible: true, invert: false, align: 0, fmt: 0, trans: true, x: 14,  y: 176, p1: 4,   scale: 1, gap: 1 },
+      //     { type: 8,  visible: true, invert: false, align: 2, fmt: 0, trans: true, x: 90,  y: 176, p1: 4,   scale: 1, gap: 1 }
+      //   ]
+      // }
+    };
+
+    const csState = {
+      currentPresetKey: 'h1_swiss',
+      orientation: 0, // 0: 212x104, 1: 104x212, 2: 212x104(180), 3: 104x212(180)
+      bgColor: 0,     // 0: WHITE, 1: BLACK
+      selectedIdx: 0,
+      dragging: false,
+      dragOffsetX: 0,
+      dragOffsetY: 0,
+      items: []
+    };
+
+    // =========================================================================
+    // BỘ QUẢN LÝ LỊCH SỬ UNDO / REDO & LƯU / MỞ FILE THIẾT KẾ (.JSON)
+    // =========================================================================
+    const csHistory = [];
+    const csFuture = [];
+    const CS_MAX_HISTORY = 50;
+    let csFormHistoryTimer = null;
+    let csPendingFormSnap = null;
+
+    function csCleanItemsForSerialize(items) {
+      return (items || csState.items).map(it => {
+        const copy = Object.assign({}, it);
+        delete copy._bmpCache;
+        delete copy._bbox;
+        return copy;
+      });
+    }
+
+    function csGetSnapshot() {
+      return JSON.stringify({
+        currentPresetKey: csState.currentPresetKey || 'h1_swiss',
+        orientation: csState.orientation,
+        bgColor: csState.bgColor,
+        selectedIdx: csState.selectedIdx,
+        items: csCleanItemsForSerialize(csState.items)
+      });
+    }
+
+    function csIsStudioUnlocked() {
+      if (typeof connected === 'undefined' || !connected) return false;
+      const fwText = document.getElementById('device_fw_version')?.textContent || '';
+      const fwNum = parseFloat(fwText);
+      return !Number.isNaN(fwNum) && fwNum >= 1.0;
+    }
+
+    function csUpdateStudioAccessState() {
+      const isConnected = (typeof connected !== 'undefined' && connected);
+      const fwText = (document.getElementById('device_fw_version')?.textContent || '').trim();
+      const fwNum = parseFloat(fwText);
+      const unlocked = isConnected && !Number.isNaN(fwNum) && fwNum >= 1.0;
+
+      const card = document.getElementById('custom-studio-card');
+      const ws = document.getElementById('cs-main-workspace');
+      const banner = document.getElementById('cs-lock-banner');
+      const reason = document.getElementById('cs-lock-reason');
+
+      if (banner && reason) {
+        if (unlocked) {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden');
+          if (!isConnected) {
+            reason.textContent = 'Studio đang khóa: Vui lòng kết nối đồng hồ qua Bluetooth (yêu cầu Firmware từ 1.0 trở lên) để sử dụng.';
+          } else {
+            reason.textContent = `Studio đang khóa: Thiết bị hiện tại đang ở Firmware v${fwText || 'cũ'}. Vui lòng cập nhật lên Firmware 1.0 trở lên để sử dụng.`;
+          }
+        }
+      }
+
+      if (ws) {
+        if (unlocked) {
+          ws.classList.remove('opacity-50', 'pointer-events-none', 'select-none');
+        } else {
+          ws.classList.add('opacity-50', 'pointer-events-none', 'select-none');
+        }
+      }
+
+      // Khóa/mở các nút trên thanh header của Studio
+      if (card) {
+        const headerControls = card.querySelectorAll('button, select, input');
+        headerControls.forEach(el => {
+          if (el.id === 'cs-undo-btn' || el.id === 'cs-redo-btn') return;
+          el.disabled = !unlocked;
+        });
+      }
+      csUpdateUndoRedoButtons();
+    }
+
+    function csUpdateUndoRedoButtons() {
+      const unlocked = csIsStudioUnlocked();
+      const uBtn = document.getElementById('cs-undo-btn');
+      const rBtn = document.getElementById('cs-redo-btn');
+      if (uBtn) uBtn.disabled = !unlocked || csHistory.length === 0;
+      if (rBtn) rBtn.disabled = !unlocked || csFuture.length === 0;
+    }
+
+    function csPushHistory(snapStr) {
+      const snap = snapStr || csGetSnapshot();
+      if (csHistory.length > 0 && csHistory[csHistory.length - 1] === snap) return;
+      csHistory.push(snap);
+      if (csHistory.length > CS_MAX_HISTORY) csHistory.shift();
+      csFuture.length = 0;
+      csUpdateUndoRedoButtons();
+    }
+
+    function csRecordFormHistoryDebounced() {
+      if (!csPendingFormSnap) {
+        csPendingFormSnap = csGetSnapshot();
+      }
+      if (csFormHistoryTimer) clearTimeout(csFormHistoryTimer);
+      csFormHistoryTimer = setTimeout(() => {
+        if (csPendingFormSnap) {
+          const nowSnap = csGetSnapshot();
+          if (csPendingFormSnap !== nowSnap) {
+            csPushHistory(csPendingFormSnap);
+          }
+          csPendingFormSnap = null;
+        }
+      }, 350);
+    }
+
+    function csApplySnapshot(snapStr) {
+      try {
+        const parsed = JSON.parse(snapStr);
+        if (!parsed || !Array.isArray(parsed.items)) return;
+        csState.currentPresetKey = parsed.currentPresetKey || 'h1_swiss';
+        csState.orientation = parsed.orientation ?? 0;
+        csState.bgColor = parsed.bgColor ?? 0;
+        csState.items = csCloneItems(parsed.items.slice(0, 14));
+        csState.selectedIdx = Math.max(0, Math.min(parsed.selectedIdx ?? 0, csState.items.length - 1));
+        const pSel = document.getElementById('cs-preset-select');
+        if (pSel && csState.currentPresetKey) pSel.value = csState.currentPresetKey;
+        csSaveLocal();
+        csSyncUI();
+        csUpdateUndoRedoButtons();
+      } catch (e) {
+        console.warn('Apply snapshot error:', e);
+      }
+    }
+
+    function csUndo() {
+      if (csHistory.length === 0) return;
+      const curSnap = csGetSnapshot();
+      const prevSnap = csHistory.pop();
+      csFuture.push(curSnap);
+      csApplySnapshot(prevSnap);
+    }
+
+    function csRedo() {
+      if (csFuture.length === 0) return;
+      const curSnap = csGetSnapshot();
+      const nextSnap = csFuture.pop();
+      csHistory.push(curSnap);
+      csApplySnapshot(nextSnap);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!csIsStudioUnlocked()) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.shiftKey) {
+          e.preventDefault();
+          csRedo();
+        } else {
+          e.preventDefault();
+          csUndo();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        csRedo();
+      }
+    });
+
+    async function csExportLayoutFile() {
+      try {
+        const payload = {
+          app: 'HMCLOCK_CUSTOM_STUDIO',
+          version: 2,
+          exportedAt: new Date().toISOString(),
+          currentPresetKey: csState.currentPresetKey || 'h1_swiss',
+          orientation: csState.orientation,
+          bgColor: csState.bgColor,
+          items: csCleanItemsForSerialize(csState.items)
+        };
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const presetTag = (csState.currentPresetKey || 'custom').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const defaultName = `hmclock_watchface_${presetTag}.one`;
+
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: defaultName,
+              types: [
+                {
+                  description: 'HMCLOCK Watchface File (.one)',
+                  accept: { 'application/json': ['.one'] }
+                }
+              ]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            return;
+          } catch (pickerErr) {
+            if (pickerErr && pickerErr.name === 'AbortError') return;
+          }
+        }
+
+        const enteredName = prompt('Nhập tên file giao diện (.one) để lưu:', defaultName);
+        if (!enteredName) return;
+        const finalName = enteredName.toLowerCase().endsWith('.one') ? enteredName : `${enteredName}.one`;
+        const blob = new Blob([jsonStr], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = finalName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        alert('Lỗi lưu file giao diện: ' + err.message);
+      }
+    }
+
+    async function csImportLayoutFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const txt = await file.text();
+        const parsed = JSON.parse(txt);
+        if (!parsed || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+          throw new Error('File .one không đúng định dạng giao diện HMCLOCK!');
+        }
+        csPushHistory();
+        csState.currentPresetKey = parsed.currentPresetKey || 'h1_swiss';
+        csState.orientation = parsed.orientation ?? 0;
+        csState.bgColor = parsed.bgColor ?? 0;
+        csState.items = csCloneItems(parsed.items.slice(0, 14));
+        csState.selectedIdx = 0;
+        const pSel = document.getElementById('cs-preset-select');
+        if (pSel && CS_PRESETS[csState.currentPresetKey]) {
+          pSel.value = csState.currentPresetKey;
+        }
+        csSaveLocal();
+        csSyncUI();
+      } catch (err) {
+        alert('Không thể đọc file giao diện: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    }
+
+    function csCloneItems(arr) {
+      return arr.map(it => {
+        if (it.imgSrc) csEnsureImageCached(it.imgSrc);
+        return {
+          type: it.type ?? 1,
+          visible: it.visible !== false,
+          invert: !!it.invert,
+          align: it.align ?? 0,
+          fmt: it.fmt ?? ((it.type === 13 || it.type === 14) ? 1 : 0),
+          trans: it.trans !== false,
+          x: it.x ?? 10,
+          y: it.y ?? 10,
+          p1: it.p1 ?? (it.type === 14 ? (it.imgW || 32) : 4),
+          p2: it.p2 ?? (it.type === 14 ? (it.imgH || 16) : 17),
+          scale: it.scale ?? 1,
+          gap: it.gap ?? 1,
+          utext: it.utext ?? 'Đừng bỏ cuộc!',
+          ufont: it.ufont ?? 'b12',
+          ulinegap: it.ulinegap ?? 2,
+          sticker: it.sticker ?? (it.imgSrc ? 'custom' : 'cat_sleep'),
+          imgSrc: it.imgSrc ?? null,
+          imgName: it.imgName ?? '',
+          imgW: it.imgW ?? (it.type === 14 ? (it.p1 || 32) : 32),
+          imgH: it.imgH ?? (it.type === 14 ? (it.p2 || 16) : 16),
+          imgRot: it.imgRot ?? 0,
+          imgAspect: it.imgAspect ?? 2,
+          imgDither: it.imgDither ?? 0,
+          imgThresh: it.imgThresh ?? 128,
+          _bbox: { x: 0, y: 0, w: 20, h: 16 }
+        };
+      });
+    }
+
+    function csSaveLocal() {
+      try {
+        const cleanItems = csCleanItemsForSerialize(csState.items);
+        localStorage.setItem('hmclock_custom_studio_v2', JSON.stringify({
+          currentPresetKey: csState.currentPresetKey || 'h1_swiss',
+          orientation: csState.orientation,
+          bgColor: csState.bgColor,
+          items: cleanItems
+        }));
+      } catch (e) {}
+    }
+
+    function csLoadLocal() {
+      try {
+        const raw = localStorage.getItem('hmclock_custom_studio_v2') || localStorage.getItem('hmclock_custom_studio_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+            csState.currentPresetKey = parsed.currentPresetKey || 'h1_swiss';
+            csState.orientation = parsed.orientation ?? 0;
+            csState.bgColor = parsed.bgColor ?? 0;
+            csState.items = csCloneItems(parsed.items.slice(0, 14));
+            csState.selectedIdx = 0;
+            const pSel = document.getElementById('cs-preset-select');
+            if (pSel && CS_PRESETS[csState.currentPresetKey]) {
+              pSel.value = csState.currentPresetKey;
+            }
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function csLoadPreset(key, recordHistory = false) {
+      if (!key || !CS_PRESETS[key]) return;
+      if (recordHistory && csState.items.length > 0) {
+        csPushHistory();
+      }
+      const p = CS_PRESETS[key];
+      csState.currentPresetKey = key;
+      csState.orientation = p.orientation;
+      csState.bgColor = p.bgColor;
+      csState.items = csCloneItems(p.items);
+      csState.selectedIdx = Math.min(1, csState.items.length - 1);
+      const pSel = document.getElementById('cs-preset-select');
+      if (pSel) pSel.value = key;
+      document.getElementById('cs-orientation').value = String(csState.orientation);
+      document.getElementById('cs-bgcolor').value = String(csState.bgColor);
+      csSaveLocal();
+      csSyncUI();
+      csUpdateUndoRedoButtons();
+    }
+
+    function csResetDefault() {
+      const pSel = document.getElementById('cs-preset-select');
+      const targetKey = (pSel && pSel.value && CS_PRESETS[pSel.value])
+        ? pSel.value
+        : (csState.currentPresetKey && CS_PRESETS[csState.currentPresetKey] ? csState.currentPresetKey : 'h1_swiss');
+      csLoadPreset(targetKey, true);
+    }
+
+    function csOnScreenConfigChange() {
+      csPushHistory();
+      csState.orientation = parseInt(document.getElementById('cs-orientation').value, 10) || 0;
+      csState.bgColor = parseInt(document.getElementById('cs-bgcolor').value, 10) || 0;
+      csSaveLocal();
+      csRenderCanvas();
+    }
+
+    function csPopulateFormatDropdown(type, selectedFmt) {
+      const sel = document.getElementById('cs-w-fmt');
+      if (!sel) return;
+      const list = csGetFormatListForType(type);
+      sel.innerHTML = list.map(f => `<option value="${f.val}">${f.label}</option>`).join('');
+      const exists = list.some(f => f.val === selectedFmt);
+      sel.value = String(exists ? selectedFmt : list[0].val);
+    }
+
+    function csSyncUI() {
+      document.getElementById('cs-orientation').value = String(csState.orientation);
+      document.getElementById('cs-bgcolor').value = String(csState.bgColor);
+      document.getElementById('cs-item-count').textContent = String(csState.items.length);
+
+      // Build layer chips
+      const listEl = document.getElementById('cs-layer-list');
+      if (listEl) {
+        listEl.innerHTML = csState.items.map((it, idx) => {
+          const isSel = idx === csState.selectedIdx;
+          const baseCls = isSel
+            ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
+            : 'bg-white text-gray-700 border-gray-300 hover:bg-amber-50';
+          const opCls = it.visible ? '' : 'opacity-45 line-through';
+          return `<button type="button" onclick="csSelectLayer(${idx})" class="px-2.5 py-1 rounded-lg border text-xs font-semibold transition flex items-center gap-1 ${baseCls} ${opCls}">
+            <span class="font-mono text-[10px] opacity-80">#${idx + 1}</span>
+            <span>${CS_TYPE_NAMES[it.type] || 'Item'}</span>
+          </button>`;
+        }).join('');
+      }
+
+      const cur = csState.items[csState.selectedIdx];
+      const insp = document.getElementById('cs-inspector');
+      if (!cur) {
+        if (insp) insp.classList.add('opacity-50', 'pointer-events-none');
+        csRenderCanvas();
+        return;
+      }
+      if (insp) insp.classList.remove('opacity-50', 'pointer-events-none');
+
+      document.getElementById('cs-inspector-title').textContent = `Đang chọn: Lớp #${csState.selectedIdx + 1} — ${CS_TYPE_NAMES[cur.type]}`;
+      document.getElementById('cs-w-visible').checked = !!cur.visible;
+      document.getElementById('cs-w-type').value = String(cur.type);
+      csPopulateFormatDropdown(cur.type, cur.fmt);
+
+      document.getElementById('cs-w-x').value = String(cur.x);
+      document.getElementById('cs-w-y').value = String(cur.y);
+      document.getElementById('cs-w-align').value = String(cur.align || 0);
+      document.getElementById('cs-w-invert').value = cur.invert ? '1' : '0';
+      document.getElementById('cs-w-trans').value = cur.trans ? '1' : '0';
+
+      const isBoxOrCal = (cur.type === 11 || cur.type === 12);
+      const isUnicode = (cur.type === 13);
+      const isImage = (cur.type === 14);
+      const isIcon = (cur.type === 9 || cur.type === 10);
+      const textProps = document.getElementById('cs-text-props');
+      const sizeProps = document.getElementById('cs-size-props');
+      const unicodeProps = document.getElementById('cs-unicode-props');
+      const imageProps = document.getElementById('cs-image-props');
+
+      textProps.classList.add('hidden');
+      sizeProps.classList.add('hidden');
+      sizeProps.classList.remove('grid');
+      if (unicodeProps) unicodeProps.classList.add('hidden');
+      if (imageProps) imageProps.classList.add('hidden');
+
+      if (isBoxOrCal) {
+        sizeProps.classList.remove('hidden');
+        sizeProps.classList.add('grid');
+        document.getElementById('cs-w-width').value = String(cur.p1 || 80);
+        document.getElementById('cs-w-height').value = String(cur.p2 || 40);
+      } else if (isUnicode) {
+        if (unicodeProps) unicodeProps.classList.remove('hidden');
+        document.getElementById('cs-w-utext').value = cur.utext ?? 'Đừng bỏ cuộc!';
+        document.getElementById('cs-w-ufont').value = cur.ufont || 'b12';
+        document.getElementById('cs-w-ulinegap').value = String(cur.ulinegap ?? 2);
+      } else if (isImage) {
+        if (imageProps) imageProps.classList.remove('hidden');
+        const stVal = cur.sticker || (cur.imgSrc ? 'custom' : 'cat_sleep');
+        document.getElementById('cs-w-sticker').value = stVal;
+        const nameEl = document.getElementById('cs-w-imgname');
+        if (nameEl) {
+          const fullLabel = cur.imgName || (cur.imgSrc ? 'Ảnh đã tải lên' : 'Chọn file ảnh...');
+          nameEl.textContent = csFormatShortFileName(fullLabel);
+          nameEl.title = fullLabel;
+        }
+        document.getElementById('cs-w-imgw').value = String(cur.imgW || cur.p1 || 32);
+        document.getElementById('cs-w-imgh').value = String(cur.imgH || cur.p2 || 16);
+        document.getElementById('cs-w-imgdither').value = String(cur.imgDither ?? 0);
+        document.getElementById('cs-w-imgthresh').value = String(cur.imgThresh ?? 128);
+        const thVal = document.getElementById('cs-w-imgthresh-val');
+        if (thVal) thVal.textContent = String(cur.imgThresh ?? 128);
+      } else if (!isIcon) {
+        textProps.classList.remove('hidden');
+        document.getElementById('cs-w-font').value = String(cur.p1 ?? 4);
+        document.getElementById('cs-w-scale').value = String(cur.scale || 1);
+        document.getElementById('cs-w-gap').value = String(cur.gap ?? 1);
+      }
+
+      document.getElementById('cs-coord-badge').textContent = `X: ${cur.x}, Y: ${cur.y}`;
+      csUpdateUndoRedoButtons();
+      csRenderCanvas();
+    }
+
+    function csSelectLayer(idx) {
+      if (idx < 0 || idx >= csState.items.length) return;
+      csState.selectedIdx = idx;
+      csSyncUI();
+    }
+
+    function csOnTypeChange() {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur) return;
+      csPushHistory();
+      const newType = parseInt(document.getElementById('cs-w-type').value, 10) || 1;
+      cur.type = newType;
+      cur.fmt = (newType === 13 || newType === 14) ? 1 : 0;
+      if (newType === 11) {
+        cur.p1 = 82; cur.p2 = 96; cur.fmt = 3;
+      } else if (newType === 12) {
+        cur.p1 = 80; cur.p2 = 30; cur.fmt = 1;
+      } else if (newType === 13) {
+        cur.utext = cur.utext || 'Đừng bỏ cuộc!';
+        cur.ufont = cur.ufont || 'b12';
+        cur.ulinegap = cur.ulinegap ?? 2;
+        cur.fmt = 1;
+      } else if (newType === 14) {
+        cur.sticker = cur.sticker || 'cat_sleep';
+        const st = CS_PIXEL_STICKERS[cur.sticker] || CS_PIXEL_STICKERS.cat_sleep;
+        cur.imgW = cur.imgW || st.w;
+        cur.imgH = cur.imgH || st.rows.length;
+        cur.p1 = cur.imgW;
+        cur.p2 = cur.imgH;
+        cur.fmt = 1;
+      } else if (newType >= 1 && newType <= 3) {
+        cur.p1 = 10; cur.scale = 1; cur.gap = 2;
+      } else {
+        cur.p1 = 4; cur.scale = 1; cur.gap = 1;
+      }
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csUpdateSelectedFromForm() {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur) return;
+      csRecordFormHistoryDebounced();
+      cur.visible = document.getElementById('cs-w-visible').checked;
+      cur.type = parseInt(document.getElementById('cs-w-type').value, 10) || 1;
+      cur.fmt = parseInt(document.getElementById('cs-w-fmt').value, 10) || 0;
+      cur.x = parseInt(document.getElementById('cs-w-x').value, 10) || 0;
+      cur.y = parseInt(document.getElementById('cs-w-y').value, 10) || 0;
+      cur.align = parseInt(document.getElementById('cs-w-align').value, 10) || 0;
+      cur.invert = document.getElementById('cs-w-invert').value === '1';
+      cur.trans = document.getElementById('cs-w-trans').value === '1';
+
+      if (cur.type === 11 || cur.type === 12) {
+        cur.p1 = Math.max(1, Math.min(212, parseInt(document.getElementById('cs-w-width').value, 10) || 20));
+        cur.p2 = Math.max(1, Math.min(212, parseInt(document.getElementById('cs-w-height').value, 10) || 20));
+      } else if (cur.type === 13) {
+        cur.utext = document.getElementById('cs-w-utext').value || '';
+        cur.ufont = document.getElementById('cs-w-ufont').value || 'b12';
+        cur.ulinegap = Math.max(0, Math.min(12, parseInt(document.getElementById('cs-w-ulinegap').value, 10) || 0));
+        if (cur.fmt < 1) cur.fmt = 1;
+      } else if (cur.type === 14) {
+        cur.imgW = Math.max(4, Math.min(212, parseInt(document.getElementById('cs-w-imgw').value, 10) || 32));
+        cur.imgH = Math.max(4, Math.min(212, parseInt(document.getElementById('cs-w-imgh').value, 10) || 16));
+        cur.p1 = cur.imgW;
+        cur.p2 = cur.imgH;
+        cur.imgDither = parseInt(document.getElementById('cs-w-imgdither').value, 10) || 0;
+        cur.imgThresh = parseInt(document.getElementById('cs-w-imgthresh').value, 10) || 128;
+        const thVal = document.getElementById('cs-w-imgthresh-val');
+        if (thVal) thVal.textContent = String(cur.imgThresh);
+        if (cur.fmt < 1) cur.fmt = 1;
+      } else {
+        cur.p1 = parseInt(document.getElementById('cs-w-font').value, 10) || 0;
+        cur.scale = Math.max(1, Math.min(4, parseInt(document.getElementById('cs-w-scale').value, 10) || 1));
+        cur.gap = Math.max(0, Math.min(15, parseInt(document.getElementById('cs-w-gap').value, 10) || 0));
+      }
+      document.getElementById('cs-coord-badge').textContent = `X: ${cur.x}, Y: ${cur.y}`;
+      csSaveLocal();
+      csRenderCanvas();
+    }
+
+    function csAddWidget(defaultType = 1) {
+      if (csState.items.length >= 14) {
+        alert('Tối đa 14 phần tử trên một màn hình!');
+        return;
+      }
+      csPushHistory();
+      const isUnicode = defaultType === 13;
+      const isImage = defaultType === 14;
+      csState.items.push({
+        type: defaultType,
+        visible: true,
+        invert: false,
+        align: isUnicode ? 1 : 0,
+        fmt: (isUnicode || isImage) ? 1 : 0,
+        trans: true,
+        x: isUnicode ? 52 : 20,
+        y: 20,
+        p1: isImage ? 32 : 4,
+        p2: isImage ? 14 : 17,
+        scale: 1,
+        gap: 1,
+        utext: 'Đừng bỏ cuộc!',
+        ufont: 'b12',
+        ulinegap: 2,
+        sticker: 'cat_sleep',
+        imgSrc: null,
+        imgName: '',
+        imgW: 32,
+        imgH: 14,
+        imgAspect: 32 / 14,
+        imgDither: 0,
+        imgThresh: 128,
+        _bbox: { x: 20, y: 20, w: 60, h: 16 }
+      });
+      csState.selectedIdx = csState.items.length - 1;
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csDeleteSelected() {
+      if (csState.items.length <= 1) {
+        alert('Cần giữ lại ít nhất 1 phần tử!');
+        return;
+      }
+      csPushHistory();
+      csState.items.splice(csState.selectedIdx, 1);
+      csState.selectedIdx = Math.max(0, Math.min(csState.selectedIdx, csState.items.length - 1));
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csMoveLayer(dir) {
+      const i = csState.selectedIdx;
+      const target = i + dir;
+      if (target < 0 || target >= csState.items.length) return;
+      csPushHistory();
+      const tmp = csState.items[i];
+      csState.items[i] = csState.items[target];
+      csState.items[target] = tmp;
+      csState.selectedIdx = target;
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csNudge(dx, dy) {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur) return;
+      csPushHistory();
+      cur.x += dx;
+      cur.y += dy;
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    function csCenterSelected(axis) {
+      const cur = csState.items[csState.selectedIdx];
+      if (!cur) return;
+      csPushHistory();
+      const isPortrait = (csState.orientation === 1 || csState.orientation === 3);
+      const scrW = isPortrait ? 104 : 212;
+      const scrH = isPortrait ? 212 : 104;
+      if (axis === 'h') {
+        if (cur.type === 11 || cur.type === 12) {
+          cur.x = Math.round((scrW - (cur.p1 || 40)) / 2);
+        } else {
+          cur.align = 1; // Center align
+          cur.x = Math.round(scrW / 2);
+        }
+      } else {
+        const h = (cur.type === 11 || cur.type === 12) ? (cur.p2 || 30) : (cur._bbox?.h || 20);
+        cur.y = Math.round((scrH - h) / 2);
+      }
+      csSaveLocal();
+      csSyncUI();
+    }
+
+    // Tạo đúng chuỗi ký tự theo thời gian thực hiện tại, khớp 100% với draw_custom_layout_mode() trong src/user_custs1_impl.c
+    // Lưu ý: Font #4 (Verdana14x17) và Font #1 (Arial_Narrow_8) dùng bảng mã Tiếng Việt remap ('Th' n!m', ')m l(ch', '27*')
+    function csFirmwareStringForWidget(w, fontId) {
+      const fmt = w.fmt || 0;
+      const supportsVn = (fontId === 4 || fontId === 1);
+      const t = csGetNowInfo();
+      switch (w.type) {
+        case 1: return fmt === 1 ? `${t.h12NoPad}:${t.mm}` : `${t.hh24}:${t.mm}`;
+        case 2: return fmt === 1 ? t.hh12 : t.hh24;
+        case 3: return t.mm;
+        case 4:
+          if (fmt === 1) return CS_WEEKDAY_SHORT[t.wday];
+          if (fmt === 2) return CS_WEEKDAY_UPPER[t.wday];
+          return supportsVn ? CS_WEEKDAY_VN[t.wday] : CS_WEEKDAY_ASCII[t.wday];
+        case 5:
+          if (fmt === 1) return `${t.dd}/${t.MM}/${t.yyyy}`;
+          if (fmt === 2) return `${t.dd}-${t.MM}`;
+          if (fmt === 3) return t.dd;
+          if (fmt === 4) return `${t.MM}-${t.yyyy}`;
+          return `${t.dd}-${t.MM}-${t.yyyy}`;
+        case 6:
+          if (fmt === 1) return supportsVn ? `)m ${t.ldd}-${t.lMM}` : `AL ${t.ldd}-${t.lMM}`;
+          if (fmt === 2) return `${t.ldd}/${t.lMM}`;
+          if (fmt === 3) return t.ldd;
+          return supportsVn ? `)m l(ch ${t.ldd}-${t.lMM}-${t.lyyyy}` : `Am lich ${t.ldd}-${t.lMM}-${t.lyyyy}`;
+        case 7:
+          if (fmt === 2) return '27';
+          return supportsVn ? '27*' : '27C';
+        case 8: {
+          const vTxt = document.getElementById('current_voltage')?.textContent;
+          const vNum = vTxt ? parseFloat(vTxt) : NaN;
+          const volt = (!Number.isNaN(vNum) && vNum > 1.5 && vNum < 5.0) ? vNum : 2.7;
+          if (fmt === 1) {
+            const pct = Math.max(0, Math.min(100, Math.round(((volt - 2.1) / (3.0 - 2.1)) * 100)));
+            return `${pct}%`;
+          }
+          return `${volt.toFixed(1)}V`;
+        }
+        default:
+          return '';
+      }
+    }
+
+    // Vẽ chính xác 100% từng pixel giống hệt bộ đệm fb_bw[] trong Firmware C
+    function csRenderCanvas() {
+      const canvas = document.getElementById('custom-studio-canvas');
+      if (!canvas) return;
+      const isPortrait = (csState.orientation === 1 || csState.orientation === 3);
+      const W = isPortrait ? 104 : 212;
+      const H = isPortrait ? 212 : 104;
+
+      canvas.width = W;
+      canvas.height = H;
+
+      // Tự động co giãn khung chứa (Requirement #1: Không bao giờ bị tràn thanh cuộn ngang)
+      const bezel = document.getElementById('cs-bezel');
+      const resBadge = document.getElementById('cs-res-badge');
+      if (resBadge) resBadge.textContent = `${W}×${H} px`;
+
+      if (isPortrait) {
+        if (bezel) bezel.className = 'p-2.5 rounded-xl bg-[#d5d3c6] border-2 border-slate-400 shadow-md flex items-center justify-center transition-all w-auto';
+        canvas.style.width = '208px';
+        canvas.style.maxWidth = '100%';
+        canvas.style.height = 'auto';
+        canvas.style.aspectRatio = '104 / 212';
+      } else {
+        if (bezel) bezel.className = 'p-2.5 rounded-xl bg-[#d5d3c6] border-2 border-slate-400 shadow-md flex items-center justify-center transition-all w-full max-w-[444px]';
+        canvas.style.width = '100%';
+        canvas.style.maxWidth = '424px';
+        canvas.style.height = 'auto';
+        canvas.style.aspectRatio = '212 / 104';
+      }
+
+      // Bộ đệm 1-bit giống fb_bw[]: 0 = BLACK (mực đen), 1 = WHITE (nền giấy trắng)
+      const fb = new Uint8Array(W * H);
+      fb.fill(csState.bgColor === 1 ? 0 : 1);
+
+      function setPx(x, y, colorBit) {
+        const rx = Math.round(x), ry = Math.round(y);
+        if (rx < 0 || rx >= W || ry < 0 || ry >= H) return;
+        fb[ry * W + rx] = colorBit;
+      }
+      function drawHLine(y, x1, x2, colorBit) {
+        if (x1 > x2) { const t = x1; x1 = x2; x2 = t; }
+        for (let x = x1; x <= x2; x++) setPx(x, y, colorBit);
+      }
+      function drawVLine(x, y1, y2, colorBit) {
+        if (y1 > y2) { const t = y1; y1 = y2; y2 = t; }
+        for (let y = y1; y <= y2; y++) setPx(x, y, colorBit);
+      }
+      function drawRect(x1, y1, x2, y2, colorBit) {
+        drawHLine(y1, x1, x2, colorBit);
+        drawHLine(y2, x1, x2, colorBit);
+        drawVLine(x1, y1, y2, colorBit);
+        drawVLine(x2, y1, y2, colorBit);
+      }
+      function drawBox(x1, y1, x2, y2, colorBit) {
+        if (y1 > y2) { const t = y1; y1 = y2; y2 = t; }
+        for (let y = y1; y <= y2; y++) drawHLine(y, x1, x2, colorBit);
+      }
+      function drawDashedHLine(y, x1, x2, colorBit, dashLen) {
+        if (x1 > x2) { const t = x1; x1 = x2; x2 = t; }
+        const dl = Math.max(1, dashLen);
+        let cnt = 0;
+        for (let x = x1; x <= x2; x++, cnt++) {
+          if (Math.floor(cnt / dl) % 2 === 0) setPx(x, y, colorBit);
+        }
+      }
+      function drawDashedVLine(x, y1, y2, colorBit, dashLen) {
+        if (y1 > y2) { const t = y1; y1 = y2; y2 = t; }
+        const dl = Math.max(1, dashLen);
+        let cnt = 0;
+        for (let y = y1; y <= y2; y++, cnt++) {
+          if (Math.floor(cnt / dl) % 2 === 0) setPx(x, y, colorBit);
+        }
+      }
+
+      const btIconFont = CS_GLCD_TABLES['BT_Icon10x15'];
+      const fontArial8 = CS_GLCD_TABLES[1];
+      const font6x9 = CS_GLCD_TABLES[2];
+      const font3x5 = CS_GLCD_TABLES[0];
+
+      csState.items.forEach((w) => {
+        if (!w.type) return;
+        const fgBit = w.invert ? 1 : 0; // 0 = BLACK, 1 = WHITE
+        const solidBgBit = w.invert ? 0 : 1;
+        const textBgBit = w.trans ? -1 : solidBgBit;
+        const fmt = w.fmt || 0;
+
+        // Type 13 (Chữ Tiếng Việt Unicode) & Type 14 (Hình ảnh tĩnh / Sticker 1-bit)
+        if (w.type === 13 || w.type === 14) {
+          const bmp = w.type === 13 ? csBuildUnicodeBitmap(w) : csBuildImageBitmap(w);
+          const sc = Math.max(1, Math.min(4, fmt || 1));
+          const totalW = bmp.width * sc;
+          const totalH = bmp.height * sc;
+          let drawX = w.x;
+          if (w.align === 1) drawX = Math.round(w.x - totalW / 2);
+          else if (w.align === 2) drawX = Math.round(w.x - totalW);
+
+          if (w.visible) {
+            for (let r = 0; r < bmp.height; r++) {
+              for (let c = 0; c < bmp.width; c++) {
+                const bit = (bmp.bytes[r * bmp.rowBytes + (c >> 3)] & (0x80 >> (c & 7))) !== 0;
+                const px = drawX + c * sc;
+                const py = w.y + r * sc;
+                if (bit) {
+                  if (sc === 1) setPx(px, py, fgBit);
+                  else drawBox(px, py, px + sc - 1, py + sc - 1, fgBit);
+                } else if (textBgBit >= 0) {
+                  if (sc === 1) setPx(px, py, textBgBit);
+                  else drawBox(px, py, px + sc - 1, py + sc - 1, textBgBit);
+                }
+              }
+            }
+          }
+          w._bbox = { x: drawX, y: w.y, w: Math.max(8, totalW), h: Math.max(8, totalH) };
+          return;
+        }
+
+        if (!w.visible) return;
+
+        // Type 12: Khung / Hộp / Đường kẻ
+        if (w.type === 12) {
+          const rw = Math.max(1, w.p1 || 10);
+          const rh = Math.max(1, w.p2 || 10);
+          if (fmt === 1) {
+            drawBox(w.x, w.y, w.x + rw - 1, w.y + rh - 1, fgBit);
+          } else if (fmt === 2) {
+            drawDashedHLine(w.y, w.x, w.x + rw - 1, fgBit, rh > 0 ? rh : 3);
+          } else if (fmt === 3) {
+            drawDashedVLine(w.x, w.y, w.y + rh - 1, fgBit, rw > 0 ? rw : 3);
+          } else if (fmt === 4 && rw >= 6 && rh >= 6) {
+            drawHLine(w.y, w.x + 2, w.x + rw - 3, fgBit);
+            drawHLine(w.y + rh - 1, w.x + 2, w.x + rw - 3, fgBit);
+            drawVLine(w.x, w.y + 2, w.y + rh - 3, fgBit);
+            drawVLine(w.x + rw - 1, w.y + 2, w.y + rh - 3, fgBit);
+            setPx(w.x + 1, w.y + 1, fgBit);
+            setPx(w.x + rw - 2, w.y + 1, fgBit);
+            setPx(w.x + 1, w.y + rh - 2, fgBit);
+            setPx(w.x + rw - 2, w.y + rh - 2, fgBit);
+          } else {
+            drawRect(w.x, w.y, w.x + rw - 1, w.y + rh - 1, fgBit);
+          }
+          w._bbox = { x: w.x, y: w.y, w: rw, h: Math.max(4, rh) };
+          return;
+        }
+
+        // Type 11: Lịch Tháng Mini (hiển thị đúng tháng/năm hiện tại và tô đậm ngày hôm nay giống draw_custom_minical)
+        if (w.type === 11) {
+          const nowInfo = csGetNowInfo();
+          const firstDayWeek = new Date(nowInfo.year, nowInfo.month - 1, 1).getDay(); // 0=CN..6=T7
+          const adjustedFirstDay = (firstDayWeek - 1 + 7) % 7; // Tuần bắt đầu từ Thứ 2
+          const monthMaxDays = new Date(nowInfo.year, nowInfo.month, 0).getDate();
+          const monthDayRows = 1 + Math.floor((monthMaxDays - (7 - adjustedFirstDay) + 6) / 7);
+
+          const cw = Math.max(24, w.p1 || 84);
+          const ch = Math.max(24, w.p2 || 70);
+          let curY = w.y;
+          let calH = ch;
+          const bw = Math.max(6, Math.floor(cw / 7));
+          const gridW = bw * 7;
+          const hdrs = ['2', '3', '4', '5', '6', '7', 'C'];
+
+          if ((fmt & 2) && fontArial8) {
+            const hdrH = 13;
+            drawBox(w.x, curY, w.x + gridW, curY + hdrH - 1, fgBit);
+            for (let i = 0; i < 7; i++) {
+              const sw = csGetGlcdStringWidth(1, hdrs[i], fontArial8, 1);
+              csDrawGlcdStringToBuffer(fb, W, H, w.x + i * bw + Math.floor((bw + 1 - sw) / 2), curY, 1, hdrs[i], fontArial8, fgBit === 0 ? 1 : 0, -1, 1);
+            }
+            curY += hdrH;
+            calH -= hdrH;
+          }
+          if (calH < 15) calH = 15;
+          const bh = Math.max(5, Math.floor(calH / monthDayRows));
+          const gridH = bh * monthDayRows;
+          const calFont = (bw >= 12 && bh >= 10) ? font6x9 : font3x5;
+
+          if (calFont) {
+            const strH = calFont[2];
+            for (let i = 0; i < monthMaxDays; i++) {
+              const dNum = i + 1;
+              const displayWeek = (adjustedFirstDay + i) % 7;
+              const bx = w.x + displayWeek * bw;
+              const by = curY + Math.floor((adjustedFirstDay + i) / 7) * bh;
+              const s = String(dNum);
+              const strW = csGetGlcdStringWidth(1, s, calFont, 1);
+              if (dNum === nowInfo.mday) {
+                drawBox(bx + 1, by + 1, bx + bw - 1, by + bh - 1, fgBit);
+                csDrawGlcdStringToBuffer(fb, W, H, bx + Math.floor((bw + 1 - strW) / 2), by + Math.floor((bh + 1 - strH) / 2), 1, s, calFont, fgBit === 0 ? 1 : 0, -1, 1);
+              } else {
+                csDrawGlcdStringToBuffer(fb, W, H, bx + Math.floor((bw + 1 - strW) / 2), by + Math.floor((bh + 1 - strH) / 2), 1, s, calFont, fgBit, -1, 1);
+              }
+            }
+          }
+          if (fmt & 1) {
+            for (let k = 0; k <= 7; k++) {
+              const gx = w.x + k * bw;
+              drawDashedVLine(gx, curY, curY + gridH, fgBit, 2);
+            }
+            for (let k = 0; k <= monthDayRows; k++) {
+              const gy = curY + k * bh;
+              drawDashedHLine(gy, w.x, w.x + gridW, fgBit, 2);
+            }
+          }
+          w._bbox = { x: w.x, y: w.y, w: gridW + 1, h: (curY - w.y) + gridH + 1 };
+          return;
+        }
+
+        // Type 9: Icon Pin
+        if (w.type === 9) {
+          if (fmt === 1) {
+            for (let b = 0; b < 5; b++) {
+              const bx = w.x + b * 5;
+              if (b < 4) drawBox(bx, w.y, bx + 3, w.y + 7, fgBit);
+              else drawRect(bx, w.y, bx + 3, w.y + 7, fgBit);
+            }
+            w._bbox = { x: w.x, y: w.y, w: 24, h: 8 };
+          } else {
+            drawRect(w.x, w.y, w.x + 14, w.y + 8, fgBit);
+            drawBox(w.x - 2, w.y + 3, w.x - 1, w.y + 5, fgBit);
+            if (textBgBit >= 0) drawBox(w.x + 1, w.y + 1, w.x + 13, w.y + 7, textBgBit);
+            drawBox(w.x + 4, w.y + 2, w.x + 12, w.y + 6, fgBit);
+            w._bbox = { x: w.x - 2, y: w.y, w: 17, h: 9 };
+          }
+          return;
+        }
+
+        // Type 10: Icon BLE (Chỉ hiển thị duy nhất dạng biểu tượng Bluetooth và khi kết nối)
+        if (w.type === 10) {
+          w.fmt = 1;
+          const sc = Math.max(1, Math.min(4, w.scale || 1));
+          if (btIconFont) {
+            const cw = csDrawGlcdCharToBuffer(fb, W, H, w.x, w.y, 'B'.charCodeAt(0), btIconFont, fgBit, textBgBit, sc);
+            w._bbox = { x: w.x, y: w.y, w: Math.max(10, cw), h: 15 * sc };
+          }
+          return;
+        }
+
+        // Text widgets (1..8) - Vẽ 100% bằng bảng byte GLCD thực tế từ ROM / SPI Flash!
+        const fontId = w.p1 ?? 4;
+        const glcdFont = csResolveGlcdFont(fontId);
+        if (!glcdFont) return;
+
+        const scale = Math.max(1, Math.min(4, w.scale || 1));
+        const gap = w.gap ?? 1;
+        const text = csFirmwareStringForWidget(w, fontId);
+        const strW = csGetGlcdStringWidth(gap, text, glcdFont, scale);
+        const iconW = (w.type === 7 && fmt === 0) ? (11 * scale) : 0;
+        const totalW = strW + iconW;
+        const totalH = glcdFont[2] * scale;
+
+        let drawX = w.x;
+        if (w.align === 1) drawX = Math.round(w.x - totalW / 2);
+        else if (w.align === 2) drawX = Math.round(w.x - totalW);
+
+        let curX = drawX;
+        if (iconW > 0 && btIconFont) {
+          csDrawGlcdCharToBuffer(fb, W, H, curX, w.y, 'E'.charCodeAt(0), btIconFont, fgBit, textBgBit, scale);
+          curX += iconW;
+        }
+
+        csDrawGlcdStringToBuffer(fb, W, H, curX, w.y, gap, text, glcdFont, fgBit, textBgBit, scale);
+        w._bbox = { x: drawX, y: w.y, w: Math.max(8, totalW), h: Math.max(6, totalH) };
+      });
+
+      // Chuyển bộ đệm 1-bit fb[] lên Canvas E-Ink
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const imgData = ctx.createImageData(W, H);
+      const px = imgData.data;
+      for (let i = 0, p = 0; i < fb.length; i++, p += 4) {
+        if (fb[i] === 0) {
+          px[p] = 22; px[p + 1] = 22; px[p + 2] = 22; px[p + 3] = 255;
+        } else {
+          px[p] = 238; px[p + 1] = 237; px[p + 2] = 228; px[p + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // Vẽ khung nét đứt chọn phần tử
+      const showSel = document.getElementById('cs-show-selection')?.checked;
+      const sel = csState.items[csState.selectedIdx];
+      if (showSel && sel && sel.visible && sel._bbox) {
+        ctx.save();
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.strokeRect(sel._bbox.x - 0.5, sel._bbox.y - 0.5, sel._bbox.w + 1, sel._bbox.h + 1);
+        ctx.restore();
+      }
+    }
+
+    // Mouse & Touch Drag-and-Drop on Custom Studio Canvas
+    (function initCustomStudioDrag() {
+      const canvas = document.getElementById('custom-studio-canvas');
+      if (!canvas) return;
+
+      function getCanvasPoint(evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = Math.round(((clientX - rect.left) / rect.width) * canvas.width);
+        const y = Math.round(((clientY - rect.top) / rect.height) * canvas.height);
+        return { x, y };
+      }
+
+      let dragStartSnap = null;
+      let dragStartX = 0;
+      let dragStartY = 0;
+
+      function onDown(evt) {
+        const pt = getCanvasPoint(evt);
+        let hitIdx = -1;
+        for (let i = csState.items.length - 1; i >= 0; i--) {
+          const it = csState.items[i];
+          if (!it.visible || !it._bbox) continue;
+          const b = it._bbox;
+          if (pt.x >= b.x - 2 && pt.x <= b.x + b.w + 2 && pt.y >= b.y - 2 && pt.y <= b.y + b.h + 2) {
+            hitIdx = i;
+            break;
+          }
+        }
+        if (hitIdx !== -1) {
+          csState.selectedIdx = hitIdx;
+        }
+        const cur = csState.items[csState.selectedIdx];
+        if (cur) {
+          dragStartSnap = csGetSnapshot();
+          dragStartX = cur.x;
+          dragStartY = cur.y;
+          csState.dragging = true;
+          csState.dragOffsetX = pt.x - cur.x;
+          csState.dragOffsetY = pt.y - cur.y;
+          csSyncUI();
+        }
+        if (evt.cancelable) evt.preventDefault();
+      }
+
+      function onMove(evt) {
+        if (!csState.dragging) return;
+        const cur = csState.items[csState.selectedIdx];
+        if (!cur) return;
+        const pt = getCanvasPoint(evt);
+        cur.x = pt.x - csState.dragOffsetX;
+        cur.y = pt.y - csState.dragOffsetY;
+        document.getElementById('cs-w-x').value = String(cur.x);
+        document.getElementById('cs-w-y').value = String(cur.y);
+        document.getElementById('cs-coord-badge').textContent = `X: ${cur.x}, Y: ${cur.y}`;
+        csRenderCanvas();
+        if (evt.cancelable) evt.preventDefault();
+      }
+
+      function onUp() {
+        if (csState.dragging) {
+          csState.dragging = false;
+          const cur = csState.items[csState.selectedIdx];
+          if (cur && dragStartSnap && (cur.x !== dragStartX || cur.y !== dragStartY)) {
+            csPushHistory(dragStartSnap);
+          }
+          dragStartSnap = null;
+          csSaveLocal();
+        }
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    })();
+
+    // Đóng gói gói lệnh 0x95 (118 bytes) + mảng byte bitmap cho các mục Chữ Tiếng Việt Unicode (13) & Hình ảnh (14) (lệnh 0x96)
+    function csPackBinaryAndBitmaps(saveToFlash) {
+      const count = Math.min(14, csState.items.length);
+      const bmpChunks = [];
+      let totalBmpLen = 0;
+
+      for (let i = 0; i < count; i++) {
+        const it = csState.items[i];
+        if (it.type === 13 || it.type === 14) {
+          const bmp = it.type === 13 ? csBuildUnicodeBitmap(it) : csBuildImageBitmap(it);
+          bmpChunks.push(bmp.bytes);
+          totalBmpLen += bmp.bytes.length;
+        }
+      }
+
+      const hasTextBmp = totalBmpLen > 0;
+      const buf = new Uint8Array(118);
+      const view = new DataView(buf.buffer);
+      buf[0] = 0x95; // Opcode: Custom Layout Config
+      buf[1] = (saveToFlash ? 1 : 0) | (hasTextBmp ? 2 : 0);
+
+      // CustomLayout_t header (4 bytes at offset 2..5)
+      buf[2] = 0xA5; // CUSTOM_LAYOUT_MAGIC
+      buf[3] = csState.orientation & 0x03;
+      buf[4] = csState.bgColor & 0x01;
+      buf[5] = count;
+
+      // 14 CustomWidget_t items (8 bytes each at offset 6..117)
+      for (let i = 0; i < count; i++) {
+        const it = csState.items[i];
+        const off = 6 + i * 8;
+        let flags = 0;
+        if (it.visible) flags |= 0x01;
+        if (it.invert)  flags |= 0x02;
+        flags |= ((it.align & 0x03) << 2);
+        const fmtVal = (it.type === 13 || it.type === 14) ? Math.max(1, Math.min(4, it.fmt || 1)) : (it.fmt & 0x07);
+        flags |= ((fmtVal & 0x07) << 4);
+        if (it.trans)   flags |= 0x80;
+
+        buf[off + 0] = it.type & 0xFF;
+        buf[off + 1] = flags;
+        view.setInt16(off + 2, it.x, true);
+        view.setInt16(off + 4, it.y, true);
+
+        if (it.type === 11 || it.type === 12 || it.type === 13 || it.type === 14) {
+          buf[off + 6] = Math.max(1, Math.min(212, it.p1 || 20));
+          buf[off + 7] = Math.max(1, Math.min(212, it.p2 || 20));
+        } else {
+          const sc = Math.max(1, Math.min(4, it.scale || 1));
+          const gp = Math.max(0, Math.min(15, it.gap ?? 1));
+          buf[off + 6] = it.p1 & 0xFF;
+          buf[off + 7] = ((sc & 0x0F) << 4) | (gp & 0x0F);
+        }
+      }
+
+      const allBmpBytes = new Uint8Array(totalBmpLen);
+      let pos = 0;
+      for (const b of bmpChunks) {
+        allBmpBytes.set(b, pos);
+        pos += b.length;
+      }
+
+      return { packet0x95: buf, allBmpBytes };
+    }
+
+    async function sendCustomLayoutToClock() {
+      const btn = document.getElementById('cs-push-btn');
+      const saveFlag = document.getElementById('cs-save-flash')?.checked !== false;
+      const { packet0x95, allBmpBytes } = csPackBinaryAndBitmaps(saveFlag);
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Đang gửi giao diện xuống đồng hồ...';
+      }
+
+      try {
+        let chr = null;
+        if (typeof longValue !== 'undefined' && longValue && typeof device !== 'undefined' && device && device.gatt && device.gatt.connected) {
+          chr = longValue;
+        } else {
+          const SVC_UUID = '0000ff00-0000-1000-8000-00805f9b34fb';
+          const CHR_UUID = '0000ff01-0000-1000-8000-00805f9b34fb';
+          let targetDev = (typeof savedBleDevice !== 'undefined' && savedBleDevice) ? savedBleDevice : null;
+          if (!targetDev) {
+            targetDev = await navigator.bluetooth.requestDevice({
+              filters: [{ namePrefix: 'DLG-CLOCK' }, { namePrefix: 'ONE-' }],
+              optionalServices: [SVC_UUID]
+            });
+          }
+          const gatt = targetDev.gatt.connected ? targetDev.gatt : await targetDev.gatt.connect();
+          const service = await gatt.getPrimaryService(SVC_UUID);
+          chr = await service.getCharacteristic(CHR_UUID);
+        }
+
+        // Bước 1: Gửi cấu trúc bố cục 0x95 (118 bytes)
+        await chr.writeValue(packet0x95);
+
+        // Bước 2: Nếu có mục Chữ Tiếng Việt Unicode (Type 13), truyền tiếp bitmap qua lệnh 0x96
+        if (allBmpBytes.length > 0) {
+          await new Promise(r => setTimeout(r, 60));
+          const total = Math.min(3840, allBmpBytes.length);
+          const chunkBuf = new Uint8Array(136);
+          const view = new DataView(chunkBuf.buffer);
+          for (let offset = 0; offset < total; offset += 128) {
+            chunkBuf.fill(0xff);
+            const slice = allBmpBytes.slice(offset, Math.min(total, offset + 128));
+            const isLast = (offset + slice.length >= total) ? 1 : 0;
+            chunkBuf[0] = 0x96;
+            chunkBuf[1] = isLast;
+            view.setUint16(2, offset, true);
+            chunkBuf[4] = slice.length;
+            chunkBuf.set(slice, 8);
+            await chr.writeValue(chunkBuf);
+          }
+        }
+
+        if (typeof addLog === 'function') {
+          addLog(`Đã nạp giao diện Tự Thiết Kế (Mode 19, Layout=${packet0x95.length}B, UnicodeBmp=${allBmpBytes.length}B) thành công!`);
+        }
+      } catch (err) {
+        console.error('Lỗi gửi giao diện tự thiết kế:', err);
+        alert('Không thể gửi giao diện xuống đồng hồ: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa fa-paper-plane"></i> Nạp Giao Diện Tự Thiết Kế Xuống Đồng Hồ';
+        }
+      }
+    }
+
+    // Boot Custom Watchface Studio
+    if (!csLoadLocal()) {
+      csLoadPreset('h1_swiss');
+    } else {
+      csSyncUI();
+    }
+    csUpdateStudioAccessState();
+
+    // Tự động cập nhật thời gian thực trên màn hình Preview mỗi 15 giây (khi sang phút mới)
+    let csLastPreviewMinute = new Date().getMinutes();
+    setInterval(() => {
+      const nowMin = new Date().getMinutes();
+      if (nowMin !== csLastPreviewMinute && !csState.dragging) {
+        csLastPreviewMinute = nowMin;
+        const cur = csState.items[csState.selectedIdx];
+        if (cur) csPopulateFormatDropdown(cur.type, cur.fmt);
+        csRenderCanvas();
+      }
+    }, 10000);
 
   </script>
 </body>
