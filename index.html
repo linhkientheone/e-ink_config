@@ -254,9 +254,11 @@
             <input type="range" id="threshold-slider" min="0" max="255" value="128" class="w-full accent-indigo-600 cursor-pointer" oninput="applyThreshold()">
           </div> -->
 
-          <!-- 3. Canvas hiển thị Preview (có viền nhẹ để dễ nhìn ảnh trắng) -->
-          <div class="p-2 bg-gray-50 border border-dashed border-gray-300 rounded-xl flex items-center justify-center overflow-hidden">
-            <canvas id="canvas" class="border border-gray-300 shadow-sm bg-white"></canvas>
+          <!-- 3. Canvas hiển thị Preview (kích thước hiển thị phóng to 2x bằng với Canvas của Studio) -->
+          <div class="w-full max-w-md p-3 bg-slate-200/70 border border-dashed border-slate-300 rounded-xl flex items-center justify-center overflow-hidden">
+            <div class="p-2.5 rounded-xl bg-[#d5d3c6] border-2 border-slate-400 shadow-md flex items-center justify-center w-full max-w-[444px]">
+              <canvas id="canvas" class="border border-slate-300 shadow-sm bg-white block w-full h-auto" style="image-rendering: pixelated; max-width: 424px; aspect-ratio: 212 / 104;"></canvas>
+            </div>
           </div>
 
           <!-- Nhóm nút điều khiển ảnh -->
@@ -680,12 +682,20 @@
                           </select>
                         </div>
                         <div>
-                          <label class="text-gray-500 font-medium block mb-1">Phóng đại (Scale):</label>
+                          <label class="text-gray-500 font-medium block mb-1">Tỷ lệ cỡ chữ (Scale):</label>
                           <select id="cs-w-scale" onchange="csUpdateSelectedFromForm()" class="w-full px-2 py-1.5 border border-gray-300 rounded-lg bg-white font-bold">
-                            <option value="1">1× (Chuẩn)</option>
-                            <option value="2">2× (Gấp đôi)</option>
-                            <option value="3">3× (Gấp ba)</option>
-                            <option value="4">4× (Cực đại)</option>
+                            <optgroup label="Thu nhỏ (Hợp cho Font Số cỡ lớn)">
+                              <option value="7">0.33× (Nhỏ = 1/3 gốc)</option>
+                              <option value="5">0.5× (Nhỏ = 1/2 gốc)</option>
+                              <option value="8">0.67× (Vừa = 2/3 gốc)</option>
+                              <option value="6">0.75× (Vừa = 3/4 gốc)</option>
+                            </optgroup>
+                            <optgroup label="Kích thước Gốc &amp; Phóng đại">
+                              <option value="1" selected>1× (Chuẩn 100%)</option>
+                              <option value="2">2× (Gấp đôi)</option>
+                              <option value="3">3× (Gấp ba)</option>
+                              <option value="4">4× (Cực đại)</option>
+                            </optgroup>
                           </select>
                         </div>
                         <div>
@@ -2301,9 +2311,10 @@
             height = 104;
         }
 
-        // Gán kích thước cho canvas
+        // Gán kích thước cho canvas (giữ nguyên độ phân giải thực 212x104 hoặc 250x122, hiển thị to bằng Studio)
         canvas.width = width;
         canvas.height = height;
+        canvas.style.aspectRatio = `${width} / ${height}`;
 
         // Tô nền trắng mặc định
         ctx.fillStyle = 'white';
@@ -4605,20 +4616,42 @@
       return font[offset] || 0;
     }
 
+    // Chuyển mã scale (1..8) thành tỷ số phân số num / den khớp 100% với resolve_scale_ratio() trong epd_gui.c
+    function csResolveScaleRatio(scaleCode) {
+      switch (Number(scaleCode)) {
+        case 5: return { num: 1, den: 2 }; // 0.5x  (50%)
+        case 6: return { num: 3, den: 4 }; // 0.75x (75%)
+        case 7: return { num: 1, den: 3 }; // 0.33x (33%)
+        case 8: return { num: 2, den: 3 }; // 0.67x (67%)
+        default: {
+          const s = (scaleCode >= 1 && scaleCode <= 4) ? Number(scaleCode) : 1;
+          return { num: s, den: 1 };
+        }
+      }
+    }
+
+    function csGetScaledDim(val, scaleCode) {
+      const { num, den } = csResolveScaleRatio(scaleCode);
+      if (val <= 0) return 0;
+      return den === 1 ? (val * num) : Math.max(1, Math.floor((val * num + den - 1) / den));
+    }
+
     function csGetGlcdStringWidth(gap, str, font, scale) {
       if (!str || !font) return 0;
-      const sc = Math.max(1, scale || 1);
       let w = 0;
       for (let i = 0; i < str.length; i++) {
         const code = str.charCodeAt(i);
         if ((code & 0x80) === 0) {
-          w += csGetGlcdCharWidth(code, font) * sc + gap;
+          const cw = csGetGlcdCharWidth(code, font);
+          if (cw > 0) {
+            w += csGetScaledDim(cw, scale) + gap;
+          }
         }
       }
       return w >= gap ? (w - gap) : 0;
     }
 
-    // Vẽ đúng từng bit từ bảng font MikroElektronika X-GLCD giống hệt draw_ascii_char_scaled() trong epd_gui.c
+    // Vẽ đúng từng bit từ bảng font MikroElektronika X-GLCD giống hệt draw_ascii_char_scaled() trong epd_gui.c (hỗ trợ cả phóng đại 1x..4x và thu nhỏ Area-Pooling 0.33x, 0.5x, 0.67x, 0.75x)
     function csDrawGlcdCharToBuffer(buf, W, H, x, y, chCode, font, fgBit, bgBit, scale) {
       if (!font || font.length < 5) return 0;
       const firstChar = font[0];
@@ -4627,48 +4660,167 @@
       const charCount = font[3];
       if (chCode < firstChar || chCode > (firstChar + charCount)) return 0;
 
-      const sc = Math.max(1, scale || 1);
+      const { num, den } = csResolveScaleRatio(scale);
       const bytesHigh = (height % 8) > 0 ? (Math.floor(height / 8) + 1) : Math.floor(height / 8);
       const bytesPerChar = maxWidth * bytesHigh + 1;
       const pStart = (chCode - firstChar) * bytesPerChar + 4;
       const varWidth = font[pStart] || 0;
+      if (varWidth === 0) return 0;
       const pData = pStart + 1;
 
-      for (let i = 0; i < varWidth; i++) {
-        for (let j = 0; j < bytesHigh; j++) {
-          const dat = font[pData + i * bytesHigh + j];
-          for (let bit = 0; bit < 8; bit++) {
-            const row = j * 8 + bit;
-            if (row >= height) continue;
-            const px = x + i * sc;
-            const py = y + row * sc;
-            const isSet = (dat & (1 << bit)) !== 0;
+      if (den === 1) {
+        for (let i = 0; i < varWidth; i++) {
+          for (let j = 0; j < bytesHigh; j++) {
+            const dat = font[pData + i * bytesHigh + j];
+            for (let bit = 0; bit < 8; bit++) {
+              const row = j * 8 + bit;
+              if (row >= height) continue;
+              const px = x + i * num;
+              const py = y + row * num;
+              const isSet = (dat & (1 << bit)) !== 0;
+              const colorBit = isSet ? fgBit : bgBit;
+              if (colorBit < 0) continue; // Nền trong suốt
+              for (let dy = 0; dy < num; dy++) {
+                const ny = py + dy;
+                if (ny < 0 || ny >= H) continue;
+                for (let dx = 0; dx < num; dx++) {
+                  const nx = px + dx;
+                  if (nx < 0 || nx >= W) continue;
+                  buf[ny * W + nx] = colorBit;
+                }
+              }
+            }
+          }
+        }
+        return varWidth * num;
+      } else {
+        const outW = Math.max(1, Math.floor((varWidth * num + den - 1) / den));
+        const outH = Math.max(1, Math.floor((height * num + den - 1) / den));
+
+        for (let ox = 0; ox < outW; ox++) {
+          let sx0 = Math.floor((ox * den) / num);
+          let sx1 = Math.floor(((ox + 1) * den - 1) / num);
+          if (sx0 >= varWidth) sx0 = varWidth - 1;
+          if (sx1 >= varWidth) sx1 = varWidth - 1;
+          if (sx1 < sx0) sx1 = sx0;
+
+          for (let oy = 0; oy < outH; oy++) {
+            let sy0 = Math.floor((oy * den) / num);
+            let sy1 = Math.floor(((oy + 1) * den - 1) / num);
+            if (sy0 >= height) sy0 = height - 1;
+            if (sy1 >= height) sy1 = height - 1;
+            if (sy1 < sy0) sy1 = sy0;
+
+            let onCnt = 0;
+            let totCnt = 0;
+            for (let sx = sx0; sx <= sx1; sx++) {
+              const colOff = pData + sx * bytesHigh;
+              for (let sy = sy0; sy <= sy1; sy++) {
+                totCnt++;
+                if ((font[colOff + (sy >> 3)] & (1 << (sy & 7))) !== 0) {
+                  onCnt++;
+                }
+              }
+            }
+
+            const isSet = (onCnt * 2 >= totCnt);
             const colorBit = isSet ? fgBit : bgBit;
-            if (colorBit < 0) continue; // Nền trong suốt
-            for (let dy = 0; dy < sc; dy++) {
-              const ny = py + dy;
-              if (ny < 0 || ny >= H) continue;
-              for (let dx = 0; dx < sc; dx++) {
-                const nx = px + dx;
-                if (nx < 0 || nx >= W) continue;
+            if (colorBit >= 0) {
+              const nx = x + ox;
+              const ny = y + oy;
+              if (nx >= 0 && nx < W && ny >= 0 && ny < H) {
                 buf[ny * W + nx] = colorBit;
               }
             }
           }
         }
+        return outW;
       }
-      return varWidth * sc;
+    }
+
+    function csGetFontMaxDigitWidthScaled(font, scale) {
+      if (!font || font.length < 5) return 0;
+      let maxCw = 0;
+      for (let code = 48; code <= 57; code++) { // '0'..'9'
+        const cw = csGetGlcdCharWidth(code, font);
+        if (cw > maxCw) maxCw = cw;
+      }
+      if (maxCw === 0) maxCw = font[1];
+      return csGetScaledDim(maxCw, scale);
+    }
+
+    function csGetGlcdTimeWidthTabular(gap, str, font, scale) {
+      if (!str || !font) return 0;
+      const digitSlotW = csGetFontMaxDigitWidthScaled(font, scale);
+      let w = 0;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if ((code & 0x80) === 0) {
+          if ((code >= 48 && code <= 57) || code === 32) {
+            w += digitSlotW + gap;
+          } else {
+            const cw = csGetGlcdCharWidth(code, font);
+            if (cw > 0) w += csGetScaledDim(cw, scale) + gap;
+          }
+        }
+      }
+      return w >= gap ? (w - gap) : 0;
+    }
+
+    function csDrawGlcdTimeTabularToBuffer(buf, W, H, x, y, gap, str, font, fgBit, bgBit, scale) {
+      if (!str || !font) return;
+      let curX = Math.round(x);
+      const curY = Math.round(y);
+      const digitSlotW = csGetFontMaxDigitWidthScaled(font, scale);
+      const scaledH = csGetScaledDim(font[2], scale);
+
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if ((code & 0x80) === 0) {
+          if (code === 32) { // ' '
+            if (bgBit >= 0 && digitSlotW > 0) {
+              for (let ry = 0; ry < scaledH; ry++) {
+                const ny = curY + ry;
+                if (ny < 0 || ny >= H) continue;
+                for (let rx = 0; rx < digitSlotW; rx++) {
+                  const nx = curX + rx;
+                  if (nx >= 0 && nx < W) buf[ny * W + nx] = bgBit;
+                }
+              }
+            }
+            curX += digitSlotW + gap;
+          } else if (code >= 48 && code <= 57) { // '0'..'9'
+            const rawCw = csGetGlcdCharWidth(code, font);
+            const charW = csGetScaledDim(rawCw, scale);
+            const padLeft = digitSlotW > charW ? Math.floor((digitSlotW - charW) / 2) : 0;
+            if (bgBit >= 0 && digitSlotW > charW) {
+              for (let ry = 0; ry < scaledH; ry++) {
+                const ny = curY + ry;
+                if (ny < 0 || ny >= H) continue;
+                for (let rx = 0; rx < digitSlotW; rx++) {
+                  const nx = curX + rx;
+                  if (nx >= 0 && nx < W) buf[ny * W + nx] = bgBit;
+                }
+              }
+            }
+            csDrawGlcdCharToBuffer(buf, W, H, curX + padLeft, curY, code, font, fgBit, bgBit, scale);
+            curX += digitSlotW + gap;
+          } else {
+            const cw = csDrawGlcdCharToBuffer(buf, W, H, curX, curY, code, font, fgBit, bgBit, scale);
+            curX += cw + gap;
+          }
+        }
+      }
     }
 
     function csDrawGlcdStringToBuffer(buf, W, H, x, y, gap, str, font, fgBit, bgBit, scale) {
       if (!str || !font) return;
       let curX = Math.round(x);
       const curY = Math.round(y);
-      const sc = Math.max(1, scale || 1);
       for (let i = 0; i < str.length; i++) {
         const code = str.charCodeAt(i);
         if ((code & 0x80) === 0) {
-          const w = csDrawGlcdCharToBuffer(buf, W, H, curX, curY, code, font, fgBit, bgBit, sc);
+          const w = csDrawGlcdCharToBuffer(buf, W, H, curX, curY, code, font, fgBit, bgBit, scale);
           curX += w + gap;
         }
       }
@@ -5910,7 +6062,7 @@
         if (cur.fmt < 1) cur.fmt = 1;
       } else {
         cur.p1 = parseInt(document.getElementById('cs-w-font').value, 10) || 0;
-        cur.scale = Math.max(1, Math.min(4, parseInt(document.getElementById('cs-w-scale').value, 10) || 1));
+        cur.scale = Math.max(1, Math.min(8, parseInt(document.getElementById('cs-w-scale').value, 10) || 1));
         cur.gap = Math.max(0, Math.min(15, parseInt(document.getElementById('cs-w-gap').value, 10) || 0));
       }
       document.getElementById('cs-coord-badge').textContent = `X: ${cur.x}, Y: ${cur.y}`;
@@ -6298,13 +6450,17 @@
         const glcdFont = csResolveGlcdFont(fontId);
         if (!glcdFont) return;
 
-        const scale = Math.max(1, Math.min(4, w.scale || 1));
+        const scale = Math.max(1, Math.min(8, w.scale || 1));
         const gap = w.gap ?? 1;
         const text = csFirmwareStringForWidget(w, fontId);
-        const strW = csGetGlcdStringWidth(gap, text, glcdFont, scale);
-        const iconW = (w.type === 7 && fmt === 0) ? (11 * scale) : 0;
+        const isTimeWidget = (w.type === 1 || w.type === 2 || w.type === 3);
+        const strW = isTimeWidget
+          ? csGetGlcdTimeWidthTabular(gap, text, glcdFont, scale)
+          : csGetGlcdStringWidth(gap, text, glcdFont, scale);
+        const iconSc = (scale >= 2 && scale <= 4) ? scale : 1;
+        const iconW = (w.type === 7 && fmt === 0) ? (11 * iconSc) : 0;
         const totalW = strW + iconW;
-        const totalH = glcdFont[2] * scale;
+        const totalH = csGetScaledDim(glcdFont[2], scale);
 
         let drawX = w.x;
         if (w.align === 1) drawX = Math.round(w.x - totalW / 2);
@@ -6312,11 +6468,15 @@
 
         let curX = drawX;
         if (iconW > 0 && btIconFont) {
-          csDrawGlcdCharToBuffer(fb, W, H, curX, w.y, 'E'.charCodeAt(0), btIconFont, fgBit, textBgBit, scale);
+          csDrawGlcdCharToBuffer(fb, W, H, curX, w.y, 'E'.charCodeAt(0), btIconFont, fgBit, textBgBit, iconSc);
           curX += iconW;
         }
 
-        csDrawGlcdStringToBuffer(fb, W, H, curX, w.y, gap, text, glcdFont, fgBit, textBgBit, scale);
+        if (isTimeWidget) {
+          csDrawGlcdTimeTabularToBuffer(fb, W, H, curX, w.y, gap, text, glcdFont, fgBit, textBgBit, scale);
+        } else {
+          csDrawGlcdStringToBuffer(fb, W, H, curX, w.y, gap, text, glcdFont, fgBit, textBgBit, scale);
+        }
         w._bbox = { x: drawX, y: w.y, w: Math.max(8, totalW), h: Math.max(6, totalH) };
       });
 
@@ -6435,7 +6595,7 @@
 
       for (let i = 0; i < count; i++) {
         const it = csState.items[i];
-        if (it.type === 13 || it.type === 14) {
+        if (it.visible && (it.type === 13 || it.type === 14)) {
           const bmp = it.type === 13 ? csBuildUnicodeBitmap(it) : csBuildImageBitmap(it);
           bmpChunks.push(bmp.bytes);
           totalBmpLen += bmp.bytes.length;
@@ -6475,7 +6635,7 @@
           buf[off + 6] = Math.max(1, Math.min(212, it.p1 || 20));
           buf[off + 7] = Math.max(1, Math.min(212, it.p2 || 20));
         } else {
-          const sc = Math.max(1, Math.min(4, it.scale || 1));
+          const sc = Math.max(1, Math.min(8, it.scale || 1));
           const gp = Math.max(0, Math.min(15, it.gap ?? 1));
           buf[off + 6] = it.p1 & 0xFF;
           buf[off + 7] = ((sc & 0x0F) << 4) | (gp & 0x0F);
@@ -6522,11 +6682,12 @@
         }
 
         // Bước 1: Gửi cấu trúc bố cục 0x95 (118 bytes)
+        // Chờ 350ms để chip SPI Flash trên đồng hồ xóa xong sector 4KB (sf_erase mất ~50-250ms trên FM25Q02)
         await chr.writeValue(packet0x95);
 
-        // Bước 2: Nếu có mục Chữ Tiếng Việt Unicode (Type 13), truyền tiếp bitmap qua lệnh 0x96
+        // Bước 2: Nếu có mục Chữ Tiếng Việt Unicode (Type 13) hoặc Hình ảnh (Type 14), truyền tiếp bitmap qua lệnh 0x96
         if (allBmpBytes.length > 0) {
-          await new Promise(r => setTimeout(r, 60));
+          await new Promise(r => setTimeout(r, 350));
           const total = Math.min(3840, allBmpBytes.length);
           const chunkBuf = new Uint8Array(136);
           const view = new DataView(chunkBuf.buffer);
@@ -6540,6 +6701,7 @@
             chunkBuf[4] = slice.length;
             chunkBuf.set(slice, 8);
             await chr.writeValue(chunkBuf);
+            await new Promise(r => setTimeout(r, 25));
           }
         }
 
