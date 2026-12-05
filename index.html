@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thông báo chuyển tên miền — https://eink.linhkientheone.io.vn</title>
+  <link rel="canonical" href="https://eink.linhkientheone.io.vn/">
+  <noscript>
+    <meta http-equiv="refresh" content="3; url=https://eink.linhkientheone.io.vn/">
+  </noscript>
+  <style>
+    :root {
+      --bg-deep: #050e20;
+      --bg-card: #08152e;
+      --blue-glow: #2f88ff;
+      --cyan-glow: #38bdf8;
+      --text-main: #f8fbff;
+      --text-sub: #9cb3d6;
+      --text-muted: #6e87ad;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(37, 117, 252, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.18), transparent 45%),
+        var(--bg-deep);
+      color: var(--text-main);
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 940px;
+      border-radius: 28px;
+      padding: 44px 44px 36px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(47, 136, 255, 0.18) 0%, transparent 62%),
+        linear-gradient(160deg, #0b1c3d 0%, #061229 60%, #050f22 100%);
+      border: 1px solid rgba(86, 163, 255, 0.28);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .bg-decor {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .main-col {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .pill-badge {
+      display: inline-block;
+      padding: 7px 20px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1b6ef3 0%, #3b9eff 100%);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 0 24px rgba(47, 136, 255, 0.55);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(22px, 3.2vw, 33px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-sub);
+      margin-bottom: 26px;
+      max-width: 560px;
+    }
+
+    .domain-box-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      margin-bottom: 26px;
+    }
+
+    .domain-box {
+      position: relative;
+      display: block;
+      text-decoration: none;
+      padding: 24px 28px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(22, 48, 92, 0.72) 0%, rgba(11, 27, 56, 0.85) 100%);
+      border: 1px solid rgba(94, 179, 255, 0.48);
+      box-shadow:
+        0 0 36px rgba(47, 136, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(10px);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .domain-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(110, 200, 255, 0.85);
+      box-shadow:
+        0 0 44px rgba(47, 136, 255, 0.36),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .domain-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b7cef0;
+      margin-bottom: 8px;
+    }
+
+    .domain-value {
+      font-size: clamp(18px, 2.8vw, 27px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.01em;
+      word-break: break-all;
+      text-shadow: 0 2px 16px rgba(56, 189, 248, 0.35);
+    }
+
+    .old-ref {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .old-ref span {
+      text-decoration: line-through;
+    }
+
+    .verified-badge {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2f88ff;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(47, 136, 255, 0.7);
+    }
+
+    .shield-badge {
+      position: absolute;
+      right: -12px;
+      bottom: -14px;
+      width: 42px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 6px 14px rgba(47, 136, 255, 0.45));
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1d70f5 0%, #3aa0ff 100%);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(47, 136, 255, 0.45);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      margin-bottom: 14px;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(56, 160, 255, 0.6);
+    }
+
+    .countdown-wrap {
+      font-size: 13px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .countdown-num {
+      font-weight: 800;
+      color: #5cc8ff;
+    }
+
+    .cancel-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .cancel-btn:hover {
+      color: #ffffff;
+    }
+
+    .footer-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .qr-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      width: 184px;
+      border-radius: 20px;
+      background: rgba(12, 30, 64, 0.72);
+      border: 1px solid rgba(86, 163, 255, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    .qr-box {
+      display: block;
+      background: #ffffff;
+      padding: 8px;
+      border-radius: 12px;
+      line-height: 0;
+      margin-bottom: 10px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+
+    .qr-box svg {
+      width: 132px;
+      height: 132px;
+      display: block;
+    }
+
+    .qr-caption {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .qr-url {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #5cc8ff;
+      text-align: center;
+      word-break: break-all;
+    }
+
+    @media (max-width: 780px) {
+      .card {
+        padding: 32px 20px 28px;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .qr-panel {
+        margin: 0 auto;
+        width: 100%;
+        max-width: 220px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <svg class="bg-decor" viewBox="0 0 940 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="flowLine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.7"/>
+          <stop offset="100%" stop-color="#2f88ff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0 320 H95 C120 320 130 270 165 270 H215" fill="none" stroke="url(#flowLine)" stroke-width="3"/>
+      <path d="M725 265 H790 C820 265 835 215 865 215 H940" fill="none" stroke="url(#flowLine)" stroke-width="3"/>
+      <path d="M735 290 H815 C840 290 855 320 885 320 H940" fill="none" stroke="url(#flowLine)" stroke-width="2"/>
+      <circle cx="850" cy="450" r="110" fill="none" stroke="rgba(56,189,248,0.16)" stroke-width="1.5"/>
+      <ellipse cx="850" cy="450" rx="110" ry="42" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1"/>
+      <ellipse cx="850" cy="450" rx="45" ry="110" fill="none" stroke="rgba(56,189,248,0.14)" stroke-width="1"/>
+    </svg>
+
+    <div class="layout">
+      <section class="main-col">
+        <div class="pill-badge">THÔNG BÁO CHUYỂN TÊN MIỀN</div>
+        <h1>Website đã chuyển sang địa chỉ mới</h1>
+        <p class="subtitle">
+          Toàn bộ dịch vụ và nội dung đã được chuyển sang tên miền chính thức:
+        </p>
+
+        <div class="domain-box-wrap">
+          <a id="new-domain-link" class="domain-box" href="https://eink.linhkientheone.io.vn/">
+            <span class="verified-badge" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </span>
+
+            <div class="domain-label">Tên miền mới chính thức:</div>
+            <div class="domain-value">https://eink.linhkientheone.io.vn</div>
+            <div class="old-ref">Địa chỉ cũ: <span>https://linhkientheone.github.io/e-ink_config</span></div>
+
+            <span class="shield-badge" aria-hidden="true">
+              <svg viewBox="0 0 36 40" width="38" height="42">
+                <path d="M18 2L4 8v10c0 9.5 6 17.5 14 20 8-2.5 14-10.5 14-20V8L18 2z" fill="#132c57" stroke="#5eb3ff" stroke-width="2"/>
+                <rect x="13" y="18" width="10" height="8" rx="2" fill="#e2f0ff"/>
+                <path d="M15 18v-2.5a3 3 0 0 1 6 0V18" fill="none" stroke="#e2f0ff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </a>
+        </div>
+
+        <a id="cta-link" class="cta-btn" href="https://eink.linhkientheone.io.vn/">
+          <span>Truy cập website mới ngay</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <div class="countdown-wrap" id="countdown-wrap">
+          <span>Tự động chuyển hướng sau <span class="countdown-num" id="countdown">3</span> giây...</span>
+          <button type="button" class="cancel-btn" id="cancel-btn">Hủy tự động</button>
+        </div>
+
+        <p class="footer-note">
+          Vui lòng cập nhật bookmark của bạn • Hệ thống đang chuyển hướng
+        </p>
+      </section>
+
+      <aside class="qr-panel" aria-label="Mã QR truy cập trang mới">
+        <a class="qr-box" href="https://eink.linhkientheone.io.vn/" title="Mở https://eink.linhkientheone.io.vn/">
+          <svg viewBox="0 0 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code tới https://eink.linhkientheone.io.vn/">
+            <rect width="33" height="33" fill="#ffffff"/>
+            <path fill="#08152e" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM10,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM13,2h1v1h-1zM14,2h1v1h-1zM17,2h1v1h-1zM18,2h1v1h-1zM20,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM13,3h1v1h-1zM14,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM18,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM11,4h1v1h-1zM14,4h1v1h-1zM16,4h1v1h-1zM17,4h1v1h-1zM18,4h1v1h-1zM19,4h1v1h-1zM20,4h1v1h-1zM21,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM16,5h1v1h-1zM19,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM14,6h1v1h-1zM15,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM12,7h1v1h-1zM17,7h1v1h-1zM20,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM16,9h1v1h-1zM17,9h1v1h-1zM18,9h1v1h-1zM20,9h1v1h-1zM21,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM8,10h1v1h-1zM9,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM13,10h1v1h-1zM14,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM22,10h1v1h-1zM25,10h1v1h-1zM28,10h1v1h-1zM30,10h1v1h-1zM15,11h1v1h-1zM16,11h1v1h-1zM19,11h1v1h-1zM21,11h1v1h-1zM22,11h1v1h-1zM24,11h1v1h-1zM29,11h1v1h-1zM30,11h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM10,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM17,12h1v1h-1zM21,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM30,12h1v1h-1zM3,13h1v1h-1zM9,13h1v1h-1zM10,13h1v1h-1zM11,13h1v1h-1zM15,13h1v1h-1zM17,13h1v1h-1zM18,13h1v1h-1zM20,13h1v1h-1zM22,13h1v1h-1zM24,13h1v1h-1zM26,13h1v1h-1zM27,13h1v1h-1zM2,14h1v1h-1zM3,14h1v1h-1zM4,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM30,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM6,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM12,15h1v1h-1zM13,15h1v1h-1zM17,15h1v1h-1zM19,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM24,15h1v1h-1zM25,15h1v1h-1zM29,15h1v1h-1zM30,15h1v1h-1zM5,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM16,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM21,16h1v1h-1zM25,16h1v1h-1zM30,16h1v1h-1zM4,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM10,17h1v1h-1zM12,17h1v1h-1zM16,17h1v1h-1zM17,17h1v1h-1zM18,17h1v1h-1zM25,17h1v1h-1zM26,17h1v1h-1zM2,18h1v1h-1zM4,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM11,18h1v1h-1zM13,18h1v1h-1zM15,18h1v1h-1zM16,18h1v1h-1zM18,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM30,18h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM7,19h1v1h-1zM13,19h1v1h-1zM15,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM28,19h1v1h-1zM29,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM8,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM17,20h1v1h-1zM18,20h1v1h-1zM19,20h1v1h-1zM21,20h1v1h-1zM23,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM30,20h1v1h-1zM4,21h1v1h-1zM5,21h1v1h-1zM6,21h1v1h-1zM9,21h1v1h-1zM14,21h1v1h-1zM15,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM23,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM7,22h1v1h-1zM8,22h1v1h-1zM9,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM14,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM20,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM29,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM17,23h1v1h-1zM18,23h1v1h-1zM19,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM27,23h1v1h-1zM28,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM18,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM30,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM12,25h1v1h-1zM16,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM30,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM13,26h1v1h-1zM14,26h1v1h-1zM15,26h1v1h-1zM16,26h1v1h-1zM18,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM29,26h1v1h-1zM30,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM11,27h1v1h-1zM16,27h1v1h-1zM17,27h1v1h-1zM19,27h1v1h-1zM23,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM30,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM10,28h1v1h-1zM11,28h1v1h-1zM14,28h1v1h-1zM17,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM21,28h1v1h-1zM23,28h1v1h-1zM26,28h1v1h-1zM29,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM12,29h1v1h-1zM13,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM20,29h1v1h-1zM22,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM25,29h1v1h-1zM27,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM12,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM18,30h1v1h-1zM22,30h1v1h-1zM23,30h1v1h-1zM26,30h1v1h-1zM27,30h1v1h-1zM30,30h1v1h-1z"/>
+          </svg>
+        </a>
+        <div class="qr-caption">Quét mã QR để mở trên điện thoại</div>
+        <div class="qr-url">https://eink.linhkientheone.io.vn</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var targetOrigin = "https://eink.linhkientheone.io.vn";
+      var path = window.location.pathname.replace(/^\/e-ink_config/, "") || "/";
+      if (path === "/index.html" || path === "/index2.html") path = "/";
+      var targetUrl = targetOrigin + path + window.location.search + window.location.hash;
+
+      document.getElementById("cta-link").href = targetUrl;
+      document.getElementById("new-domain-link").href = targetUrl;
+
+      var seconds = 3;
+      var countdownEl = document.getElementById("countdown");
+      var wrapEl = document.getElementById("countdown-wrap");
+      var cancelBtn = document.getElementById("cancel-btn");
+
+      var timer = setInterval(function () {
+        seconds -= 1;
+        if (seconds <= 0) {
+          clearInterval(timer);
+          window.location.replace(targetUrl);
+          return;
+        }
+        countdownEl.textContent = String(seconds);
+      }, 1000);
+
+      cancelBtn.addEventListener("click", function () {
+        clearInterval(timer);
+        wrapEl.textContent = "Đã tạm dừng tự động chuyển hướng. Nhấn nút phía trên để truy cập.";
+      });
+    })();
+  </script>
+</body>
+</html>
+
